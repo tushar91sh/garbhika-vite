@@ -1,5 +1,5 @@
 import {lazy,Suspense} from 'react'
-const CareDashboard=lazy(()=>import('./ui/Dashboard.jsx'))
+const CareDashboard=lazy(()=>import('./care/Dashboard.jsx'))
 import UiNav from './ui/Navigation.jsx'
 import UiFooter from './ui/Footer.jsx'
 import { ExpertApply } from './care/Expert.jsx'
@@ -135,6 +135,7 @@ function RouteLayout({ children }) {
   return <>{children}</>
 }
 export default function App() {
+  const sessionUser = useSelector((state) => state.auth.user)
   return (
     <RouteLayout>
       <Seo />
@@ -244,7 +245,7 @@ export default function App() {
           path="/dashboard/*"
           element={
             <RequireAuth>
-              <Suspense fallback={<p role="status">Loading your workspace…</p>}><CareDashboard /></Suspense>
+              <Suspense fallback={<p role="status">Loading your workspace…</p>}><CareDashboard key={`care:${sessionUser?.id || sessionUser?._id || 'guest'}`} /></Suspense>
             </RequireAuth>
           }
         />
@@ -252,12 +253,12 @@ export default function App() {
           path="/admin/*"
           element={
             <RequireAdmin>
-              <Suspense fallback={<p role="status">Loading your workspace…</p>}><CareDashboard /></Suspense>
+              <Suspense fallback={<p role="status">Loading your workspace…</p>}><CareDashboard key={`care:${sessionUser?.id || sessionUser?._id || 'guest'}`} /></Suspense>
             </RequireAdmin>
           }
         />
 
-        <Route path="/expert/*" element={<RequireAuth><Suspense fallback={<p role="status">Loading your workspace…</p>}><CareDashboard /></Suspense></RequireAuth>} />
+        <Route path="/expert/*" element={<RequireAuth><Suspense fallback={<p role="status">Loading your workspace…</p>}><CareDashboard key={`care:${sessionUser?.id || sessionUser?._id || 'guest'}`} /></Suspense></RequireAuth>} />
         <Route path="/join-as-expert" element={<ExpertApply />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-of-service" element={<TermsOfService />} />

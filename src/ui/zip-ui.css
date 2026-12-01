@@ -5,3 +5,60 @@
 .zip-ui button{min-width:0}
 
 @media(max-width:959px){.zip-ui button,.zip-ui input,.zip-ui select{min-height:44px}.zip-ui main{min-width:0;max-width:100%}.zip-ui table{max-width:none}}
+
+/* Compact, responsive expert booking dialog */
+.zip-Experts .zip-booking-overlay{display:flex!important;align-items:center!important;justify-content:center!important;overflow-y:auto;overscroll-behavior:contain;padding:20px!important}
+.zip-Experts .zip-booking-dialog{width:min(100%,680px)!important;max-height:min(780px,calc(100dvh - 40px))!important;overflow-y:auto;overscroll-behavior:contain;padding:24px!important;border:1px solid #eadfea;scrollbar-width:thin;scrollbar-color:#c6afc8 transparent}
+.zip-Experts .zip-booking-dialog h2{font-size:clamp(22px,2.2vw,26px)!important;line-height:1.16!important;max-width:500px}
+.zip-Experts .zip-booking-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px!important;margin-top:18px!important}
+.zip-Experts .zip-booking-form>.zip-booking-options{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.zip-Experts .zip-booking-form>.zip-booking-options>.zip-consent,.zip-Experts .zip-booking-form>.zip-booking-options>.zip-booking-note{grid-column:1/-1}
+.zip-Experts .zip-booking-form>label:nth-of-type(3),.zip-Experts .zip-booking-form>button{grid-column:1/-1}
+.zip-Experts .zip-booking-form>button{padding:13px 20px!important;margin-top:0!important;font-size:15px!important}
+.zip-Experts .zip-booking-dialog .zip-field{gap:5px;font-size:12px;font-weight:600;color:#504353}
+.zip-Experts .zip-booking-dialog .zip-field input,.zip-Experts .zip-booking-dialog .zip-field select,.zip-Experts .zip-booking-dialog .zip-field textarea{min-height:44px;padding:10px 12px;border-radius:11px;background:#fff;border-color:#ded1df;font-size:14px}
+.zip-Experts .zip-booking-dialog .zip-field select:disabled{background:#f4eef4;color:#817583}
+.zip-Experts .zip-booking-dialog .zip-consent{grid-column:1/-1;margin-top:2px;padding:10px 12px;border:1px solid #eee4ef;border-radius:12px;background:#fbf7fb;font-size:12px;line-height:1.45}
+.zip-Experts .zip-booking-dialog .zip-booking-note{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45}
+body:has(.zip-Experts .zip-booking-overlay){overflow:hidden}
+@media(max-width:680px){.zip-Experts .zip-booking-overlay{align-items:flex-end!important;padding:8px!important}.zip-Experts .zip-booking-dialog{width:100%!important;max-height:calc(100dvh - 16px)!important;padding:18px!important;border-radius:22px 22px 12px 12px!important}.zip-Experts .zip-booking-form>.zip-booking-options{grid-template-columns:1fr 1fr}.zip-Experts .zip-booking-form>.zip-booking-options>.zip-consent,.zip-Experts .zip-booking-form>.zip-booking-options>.zip-booking-note{grid-column:1/-1}}
+@media(max-width:480px){.zip-Experts .zip-booking-form{grid-template-columns:1fr}.zip-Experts .zip-booking-form>.zip-booking-options{grid-template-columns:1fr}.zip-Experts .zip-booking-form>.zip-booking-options>.zip-consent,.zip-Experts .zip-booking-form>.zip-booking-options>.zip-booking-note,.zip-Experts .zip-booking-form>label:nth-of-type(3),.zip-Experts .zip-booking-form>button{grid-column:1}}
+
+/* Focused consultation page and shared compact booking fields */
+.zip-BookConsultation{background:radial-gradient(ellipse at 50% 0%,#f5e8f5 0,transparent 48%),#fff9fd}
+.zip-BookConsultation .zip-consultation-main{width:min(100% - 40px,1050px);margin:0 auto;padding:44px 0 76px}
+.zip-BookConsultation .zip-consultation-intro{max-width:670px;margin:0 auto 28px;text-align:center}
+.zip-BookConsultation .zip-consultation-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #eadfea;border-radius:999px;background:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;color:#715575}
+.zip-BookConsultation .zip-consultation-eyebrow>span{width:6px;height:6px;border-radius:50%;background:#87578e}
+.zip-BookConsultation .zip-consultation-intro h1{margin:14px 0 8px;font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,48px);font-weight:500;line-height:1.1;letter-spacing:-.025em;color:#180d1b}
+.zip-BookConsultation .zip-consultation-intro p{margin:0 auto;max-width:600px;font-size:15px;line-height:1.6;color:#675d68}
+.zip-BookConsultation .zip-consultation-card{max-width:860px;margin:auto;padding:clamp(20px,4vw,36px);border:1px solid #ebdfeb;border-radius:24px;background:rgba(255,255,255,.96);box-shadow:0 18px 55px rgba(57,28,61,.09)}
+.zip-BookConsultation .zip-consultation-form{display:flex;flex-direction:column;gap:20px}
+.zip-BookConsultation .zip-consultation-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #f0e8f0}
+.zip-BookConsultation .zip-consultation-card-heading>div>span{font-size:10px;font-weight:700;letter-spacing:.13em;color:#8b6c8e}
+.zip-BookConsultation .zip-consultation-card-heading h2{margin:4px 0 0;font-family:'Playfair Display',serif;font-size:24px;font-weight:500;color:#1c1020}
+.zip-BookConsultation .zip-consultation-step{display:flex;align-items:center;gap:8px;color:#785b7c;font-size:11px;font-weight:700}
+.zip-BookConsultation .zip-consultation-step i{width:20px;height:1px;background:#decfdf}
+.zip-BookConsultation .zip-consultation-options>.zip-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.zip-BookConsultation .zip-consultation-options .zip-consent,.zip-BookConsultation .zip-consultation-options .zip-booking-note{grid-column:1/-1}
+.zip-BookConsultation .zip-consultation-options .zip-field{font-size:12px;font-weight:600;color:#514655}
+.zip-BookConsultation .zip-consultation-options .zip-field input,.zip-BookConsultation .zip-consultation-options .zip-field select{min-height:46px;padding:10px 12px;border:1px solid #ded2df;border-radius:11px;background:#fff;color:#241c26;font-size:14px}
+.zip-BookConsultation .zip-consultation-divider{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700;color:#514655}
+.zip-BookConsultation .zip-consultation-divider span{height:1px;flex:1;background:#f0e8f0}
+.zip-BookConsultation .zip-consultation-personal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.zip-BookConsultation .zip-consultation-personal .zip-field{font-size:12px;font-weight:600;color:#514655}
+.zip-BookConsultation .zip-consultation-personal input,.zip-BookConsultation .zip-consultation-personal textarea{width:100%;min-height:46px;padding:11px 13px;border:1px solid #ded2df;border-radius:11px;background:#fff;color:#241c26;font:inherit;font-size:14px;resize:vertical}
+.zip-BookConsultation .zip-consultation-personal input::placeholder,.zip-BookConsultation .zip-consultation-personal textarea::placeholder{color:#a399a5}
+.zip-BookConsultation .zip-consultation-reason{grid-column:1/-1}
+.zip-BookConsultation .zip-consultation-reason textarea{min-height:86px}
+.zip-BookConsultation .zip-consultation-submit{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 20px;border:0;border-radius:999px;background:#190d1d;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .18s ease,background .18s ease}
+.zip-BookConsultation .zip-consultation-submit:hover{transform:translateY(-1px);background:#4a2450}
+.zip-BookConsultation .zip-consultation-submit .material-symbols-outlined{font-size:18px}
+.zip-BookConsultation .zip-consultation-footnote{margin:-12px 0 0;text-align:center;font-size:11px;line-height:1.5;color:#857a87}
+.zip-BookConsultation .zip-consultation-error{color:#a52832;font-size:11px;font-weight:500}
+.zip-BookConsultation .zip-consultation-success{display:grid;justify-items:center;gap:12px;padding:22px 8px;text-align:center}
+.zip-BookConsultation .zip-consultation-success>.material-symbols-outlined{color:#735279;font-size:42px}
+.zip-BookConsultation .zip-consultation-success h2{margin:0;font-family:'Playfair Display',serif;font-size:27px;font-weight:500}
+.zip-BookConsultation .zip-consultation-success p{margin:0 0 6px;max-width:460px;color:#675d68;line-height:1.55}
+.zip-BookConsultation .zip-consultation-success .zip-consultation-submit{width:auto}
+@media(max-width:700px){.zip-BookConsultation .zip-consultation-main{width:min(100% - 24px,560px);padding:28px 0 52px}.zip-BookConsultation .zip-consultation-intro{margin-bottom:20px}.zip-BookConsultation .zip-consultation-intro p{font-size:14px}.zip-BookConsultation .zip-consultation-card{padding:20px 16px;border-radius:19px}.zip-BookConsultation .zip-consultation-options>.zip-fields,.zip-BookConsultation .zip-consultation-personal{grid-template-columns:1fr;gap:12px}.zip-BookConsultation .zip-consultation-reason{grid-column:auto}.zip-BookConsultation .zip-consultation-step{gap:5px}.zip-BookConsultation .zip-consultation-step i{width:12px}}

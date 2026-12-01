@@ -40,7 +40,7 @@ export function ExpertBookingSetup({ logic }) {
             onClick={() => open(check.action)}>{check.action === 'refresh' ? 'Refresh status' : check.action === 'calendar' ? 'Set availability' : check.action === 'services' ? 'Manage services & bookings' : 'Open verification'}</button>}
         </li>)}
       </ol>
-      {data.approved && <p>Set your session title, service type, duration (15–120 minutes) and price (₹500–₹3,000). Add working days and times in IST, then enable instant bookings or time requests.</p>}
+      {data.approved && <p>Set your session title, service type, duration (15–120 minutes) and price (₹500–₹3,000). Add working days and times in IST, then enable instant bookings and switch on accepting bookings.</p>}
       {data.approved && <div className="care-actions">
         <button type="button" onClick={() => open('services')}>Manage services & bookings</button>
         <button type="button" onClick={() => open('calendar')}>Set availability</button>

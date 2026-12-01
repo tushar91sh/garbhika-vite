@@ -158,11 +158,11 @@ function Overview() {
 
   if (!stats) return <p className="m-0 text-[#4d444c]">Loading overview…</p>
   const cards = [
-    ['Customers', stats.totals.users],
-    ['New enquiries', stats.totals.newInquiries],
-    ['Requested bookings', stats.totals.requestedBookings],
-    ['Confirmed bookings', stats.totals.confirmedBookings],
-    ['Newsletter subscribers', stats.totals.subscribers],
+    ['Customers', stats.users ?? stats.totals?.users ?? 0],
+    ['Enquiries', stats.inquiries ?? stats.totals?.newInquiries ?? 0],
+    ['Bookings', stats.bookings ?? 0],
+    ['Newsletter subscribers', stats.subscribers ?? stats.totals?.subscribers ?? 0],
+    ['Community signups', stats.community ?? stats.totals?.communityMembers ?? 0],
     ['Community signups', stats.totals.communityMembers],
   ]
   return (
@@ -185,10 +185,10 @@ function Overview() {
           <h3 className={`${serif} m-0 mb-3 text-[22px] text-[#0f0014]`}>
             Latest enquiries
           </h3>
-          {stats.recentInquiries.length === 0 && (
+          {(stats.recentInquiries || []).length === 0 && (
             <p className="m-0 text-[#4d444c]">None yet.</p>
           )}
-          {stats.recentInquiries.map((item) => (
+          {(stats.recentInquiries || []).map((item) => (
             <p
               key={item.id}
               className="m-0 border-t border-[#f0e8ef] py-2 text-sm text-[#1e1a20]"
@@ -202,10 +202,10 @@ function Overview() {
           <h3 className={`${serif} m-0 mb-3 text-[22px] text-[#0f0014]`}>
             Latest bookings
           </h3>
-          {stats.recentBookings.length === 0 && (
+          {(stats.recentBookings || []).length === 0 && (
             <p className="m-0 text-[#4d444c]">None yet.</p>
           )}
-          {stats.recentBookings.map((item) => (
+          {(stats.recentBookings || []).map((item) => (
             <p
               key={item.id}
               className="m-0 border-t border-[#f0e8ef] py-2 text-sm text-[#1e1a20]"

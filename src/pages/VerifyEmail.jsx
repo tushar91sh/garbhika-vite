@@ -5,6 +5,7 @@ import AuthShell from '../components/common/AuthShell.jsx'
 import { DcField, PrimaryButton } from '../components/common/DesignKit.jsx'
 import { verifyEmail, bypassEmail } from '../features/auth/authSlice.js'
 import { post } from '../api/client.js'
+import { safeNext } from '../components/routing/Guards.jsx'
 const storageKey = 'garbhika_verification'
 export default function VerifyEmail() {
   const location = useLocation(),
@@ -61,12 +62,16 @@ export default function VerifyEmail() {
           ? bypassEmail({ challenge: info.challenge })
           : verifyEmail({ challenge: info.challenge, code }),
       ).unwrap()
+      let next = null
       try {
+        next = safeNext(sessionStorage.getItem('garbhika_auth_next'))
         sessionStorage.removeItem(storageKey)
+        sessionStorage.removeItem('garbhika_auth_next')
       } catch {}
-      navigate(data.user.profile?.completed ? '/dashboard' : '/onboarding', {
-        replace: true,
-      })
+      const destination = data.user.profile?.completed
+        ? next || '/dashboard'
+        : '/onboarding' + (next ? '?next=' + encodeURIComponent(next) : '')
+      navigate(destination, { replace: true })
     } catch (e) {
       setError(e.message || 'Verification failed. Please try again.')
     }

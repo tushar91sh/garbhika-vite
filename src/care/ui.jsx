@@ -2,16 +2,19 @@ import {T,useLocale} from '../i18n/Locale.jsx'
 import {L} from '../i18n/Locale.jsx'
 import {useId,cloneElement,isValidElement} from 'react'
 import { useCallback,useEffect,useState } from 'react'
+import { useSelector } from 'react-redux'
 import { get } from '../api/client.js'
 import './care.css'
 export function useData(path,poll=0) {
- const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0)
+ const user=useSelector(s=>s.auth.user),identity=`${user?.id||user?._id||'guest'}:${user?.role||'guest'}`,key=`${identity}:${path||'none'}`
+ const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0),[loadedKey,setLoadedKey]=useState('')
  const reload=useCallback(()=>setRevision(x=>x+1),[])
- useEffect(()=>{if(!path){setData(null);setLoading(false);return}let live=true;setError('');setLoading(true)
- const load=()=>get(path).then(d=>{if(live){setData(d);setError('')}}).catch(e=>live&&setError(e.message)).finally(()=>live&&setLoading(false))
+ useEffect(()=>{let live=true;setData(null);setError('');setLoading(!!path);setLoadedKey('');if(!path){setLoading(false);setLoadedKey(key);return ()=>{live=false}}
+ const load=()=>get(path).then(d=>{if(live){setData(d);setError('')}}).catch(e=>live&&setError(e.message)).finally(()=>{if(live){setLoading(false);setLoadedKey(key)}})
  load();const timer=poll?setInterval(load,poll):null;return ()=>{live=false;if(timer)clearInterval(timer)}
- },[path,revision,poll])
- return {data,error,loading,reload}
+ },[path,key,revision,poll])
+ const current=loadedKey===key
+ return {data:current?data:null,error:current?error:'',loading:!current||loading,reload}
 }
 export function Status({resource,children}) {if(resource.loading&&!resource.data)return <div className="care-skeleton" role="status">Loading your space…</div>;if(resource.error)return <div role="alert" className="care-error">{resource.error} <L as="button" onClick={resource.reload}>Retry</L></div>;return children(resource.data)}
 export const Card=({children,title,action})=><section className="care-card">{(title||action)&&<header><L as="h2">{title}</L>{action}</header>}{children}</section>
