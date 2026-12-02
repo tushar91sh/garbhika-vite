@@ -88,3 +88,11 @@
 @keyframes docs-glow{50%{box-shadow:0 0 0 5px #8b559644}}
 @media(max-width:600px){.docs-row-head{flex-wrap:wrap}.docs-chip{order:3}.care-root .docs-panel button.docs-submit{width:100%}}
 @media(prefers-reduced-motion:reduce){.docs-panel *,.docs-panel *::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+.expert-next-step{display:grid;gap:12px;padding:20px;border:1px solid #70517b;border-radius:16px;background:linear-gradient(145deg,#2c2034,#1d1722);color:var(--d-text)}
+.expert-next-step h3{margin:0;color:#f8effa;font-size:clamp(20px,3vw,26px)}
+.expert-next-step>p:not(.care-badge){margin:0;color:var(--d-muted);font-size:14px;line-height:1.6}
+.expert-next-step-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.expert-next-step-actions button{min-height:44px;padding:10px 16px;border:1px solid #70517b;border-radius:12px;font-weight:650;cursor:pointer}
+.expert-next-step-actions button.primary{border-color:#b27abd;background:linear-gradient(135deg,#8d4f9b,#6a3a78);color:#fff}
+.expert-next-step-actions button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+@media(max-width:600px){.expert-next-step{padding:16px}.expert-next-step-actions{display:grid}.expert-next-step-actions button{width:100%}}

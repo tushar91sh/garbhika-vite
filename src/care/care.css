@@ -228,3 +228,10 @@
 /* Keep long verification reviews scrollable without a visible inner scrollbar. */
 .care-modal{scrollbar-width:none;-ms-overflow-style:none;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .care-modal::-webkit-scrollbar{display:none}
+.expert-detail-link{border:0;background:transparent;color:#f0d3f6;padding:0;font:inherit;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:#8c6496;text-underline-offset:3px;cursor:pointer}
+.expert-detail-link:hover,.expert-detail-link:focus-visible{color:#fff;text-decoration-color:#fff}
+.expert-details-view{max-width:100%}
+.expert-details-view .verification-summary-wide{grid-column:1/-1}
+.expert-details-bio{display:grid;gap:6px;margin-top:16px;padding:14px;border:1px solid var(--d-line,#4a3a51);border-radius:12px;background:var(--d-bg2,#211a26)}
+.expert-details-bio span{font-size:12px;font-weight:700;color:var(--d-muted,#b8aabd)}
+.expert-details-bio p{margin:0;white-space:pre-wrap;line-height:1.6;color:var(--d-text,#f4eaf6)}

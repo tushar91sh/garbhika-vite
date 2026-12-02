@@ -87,7 +87,12 @@ export function GuestOnly({ children }) {
   const checked = useSelector((state) => state.auth.checked)
   const [params] = useSearchParams()
   if (!checked) return <SessionCheck />
-  if (user)
+  let expertVerificationInProgress = false
+  try {
+    expertVerificationInProgress =
+      sessionStorage.getItem('garbhika_expert_onboarding') === '1'
+  } catch {}
+  if (user && !expertVerificationInProgress)
     return (
       <Navigate
         to={safeNext(params.get('next')) || homePathFor(user)}

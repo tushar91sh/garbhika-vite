@@ -1,7 +1,6 @@
-import {useRef,useState} from 'react'
-import {useDispatch,useSelector} from 'react-redux'
-import {Link,useNavigate} from 'react-router-dom'
-import {loginUser} from '../features/auth/authSlice.js'
+import {useEffect,useRef,useState} from 'react'
+import {useSelector} from 'react-redux'
+import {Link,useLocation,useNavigate} from 'react-router-dom'
 import {post} from '../api/client.js'
 import {Card,Field,Status,useData} from './ui.jsx'
 import {CredentialDocuments} from './AdvancedCare.jsx'
@@ -20,24 +19,32 @@ const serviceOptions=[
 const names={draft:'Complete your application',pending:'Pending admin review',more_info:'More information requested',rejected:'Changes needed before resubmission',approved:'Approved'}
 
 export function ExpertApplication(){
- const user=useSelector(s=>s.auth.user),dispatch=useDispatch(),navigate=useNavigate()
+ const user=useSelector(s=>s.auth.user),location=useLocation(),navigate=useNavigate()
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState(false),[selectedServices,setSelectedServices]=useState([])
+ const [showProfile,setShowProfile]=useState(false)
+ const verifiedChoice=new URLSearchParams(location.search).get('verified')==='1'
+ useEffect(()=>{if(verifiedChoice)sessionStorage.removeItem('garbhika_expert_onboarding')},[verifiedChoice])
  async function save(e){
   e.preventDefault();if(busy)return
   if(!selectedServices.length){setError('Select at least one service you are qualified to provide.');return}
   const f=new FormData(e.currentTarget);setBusy(true);setError('')
   try{
-   await post('/expert/apply',{name:f.get('name'),email:f.get('email'),password:f.get('password'),registration:f.get('registration'),yearsExp:Number(f.get('yearsExp')),city:f.get('city'),languages:String(f.get('languages')).split(',').map(x=>x.trim()).filter(Boolean),headline:f.get('headline'),bio:f.get('bio'),serviceTypes:selectedServices,acceptTerms:f.get('acceptTerms')==='on'})
+   const result=await post('/expert/apply',{name:f.get('name'),email:f.get('email'),password:f.get('password'),registration:f.get('registration'),yearsExp:Number(f.get('yearsExp')),city:f.get('city'),languages:String(f.get('languages')).split(',').map(x=>x.trim()).filter(Boolean),headline:f.get('headline'),bio:f.get('bio'),serviceTypes:selectedServices,acceptTerms:f.get('acceptTerms')==='on'})
    setSaved(true)
-   await dispatch(loginUser({email:f.get('email'),password:f.get('password')})).unwrap()
-   navigate('/join-as-expert')
+   if(result.verificationRequired){
+    sessionStorage.setItem('garbhika_expert_onboarding','1')
+    sessionStorage.setItem('garbhika_verification',JSON.stringify(result))
+    navigate('/verify-email',{state:result})
+   }else{
+    setError('The application was saved, but the server did not start email verification. Please contact support.')
+   }
   }catch(e){setError(e.message||'Could not continue. Please try again.')}finally{setBusy(false)}
  }
  return <div className="care-root care-public expert-application-page"><Card title="Become a Garbhika expert" action={<span className="care-badge">Expert application</span>}>
   <div className="expert-onboarding-intro"><p className="expert-onboarding-lead">Join a trusted network supporting women through pregnancy and postpartum care.</p><div className="expert-onboarding-steps" aria-label="Application steps"><span className="active"><b>1</b> Your details</span><i aria-hidden="true"></i><span><b>2</b> Documents</span><i aria-hidden="true"></i><span><b>3</b> Review</span></div></div>
   <div className="expert-onboarding-note"><span aria-hidden="true">ⓘ</span><p>All applicants upload identity proof and a relevant degree certificate. Each service you select has its own qualification document. Accepted files: PDF, JPG or PNG, up to 10 MB each.</p></div>
   <p className="expert-onboarding-explainer">Your details create a private draft account. You will not appear to customers unless your application is approved and your profile, services and availability are ready.</p>
-  {user?(user.role==='expert'?<><p>Your account details are saved. Complete the document and submission steps below. <Link to="/expert/profile">Open expert profile</Link></p><ApplicationPanel/></>:<p>You are signed in with a {user.role} account. Sign out before creating a separate expert account.</p>):saved?<div role="status"><p>Your details are saved. Sign in with the email and password you just entered to finish the document step.</p><Link to="/login">Sign in to continue</Link></div>:<form className="care-form" onSubmit={save}>
+  {user?(user.role==='expert'?(verifiedChoice?<><section className="expert-next-step" aria-labelledby="expert-next-step-title"><p className="care-badge">Email verified</p><h3 id="expert-next-step-title">Choose your next step</h3><p>Your account and professional details are saved. You can open your dashboard now or finish the documents needed to submit your profile for review.</p><div className="expert-next-step-actions"><button type="button" className="primary" onClick={()=>navigate('/expert')}>Go to expert dashboard</button><button type="button" onClick={()=>setShowProfile(v=>!v)}>{showProfile?'Hide profile steps':'Complete profile & submit'}</button></div></section>{showProfile&&<><p>Your account details are saved. Upload the required documents and submit your application. <Link to="/expert/profile">Open expert profile</Link></p><ApplicationPanel/></>}</>:<><p>Your account details are saved. Complete the document and submission steps below. <Link to="/expert/profile">Open expert profile</Link></p><ApplicationPanel/></>):<p>You are signed in with a {user.role} account. Sign out before creating a separate expert account.</p>):saved?<div role="status"><p>Your details are saved. Verify the email code to choose your next step.</p></div>:<form className="care-form" onSubmit={save}>
    <div className="expert-form-section"><h3>Professional details</h3><p>Tell us about your qualifications and the care you provide.</p><div className="care-grid expert-application-grid"><Field label="Full name" name="name" required minLength={2}/><Field label="Email" name="email" type="email" required/><Field label="Password" name="password" type="password" required minLength={8} autoComplete="new-password"/><Field label="Professional role / headline" name="headline" required/><Field label="Registration body and number" name="registration" required minLength={3}/><Field label="Years of experience" name="yearsExp" type="number" min={0} step={1} required/><Field label="City" name="city" required/><Field label="Languages (comma separated)" name="languages" required/></div>
    <fieldset className="expert-services-choice"><legend>Which services are you qualified to provide?</legend><p>Select one or more. We’ll ask for qualification documents for each selected service.</p><div>{serviceOptions.map(([type,label,doc])=><label key={type} className={selectedServices.includes(type)?'selected':''}><input type="checkbox" checked={selectedServices.includes(type)} onChange={e=>setSelectedServices(v=>e.target.checked?[...v,type]:v.filter(x=>x!==type))}/><span><b>{label}</b><small>Document: {doc}</small></span></label>)}</div></fieldset>
    </div><Field label="Professional background"><textarea name="bio" maxLength={2000} placeholder="Summarize your training, experience and approach to care."/></Field>

@@ -62,12 +62,19 @@ export default function VerifyEmail() {
           ? bypassEmail({ challenge: info.challenge })
           : verifyEmail({ challenge: info.challenge, code }),
       ).unwrap()
+      const expertOnboarding =
+        sessionStorage.getItem('garbhika_expert_onboarding') === '1' &&
+        data.user?.role === 'expert'
       let next = null
       try {
         next = safeNext(sessionStorage.getItem('garbhika_auth_next'))
         sessionStorage.removeItem(storageKey)
         sessionStorage.removeItem('garbhika_auth_next')
       } catch {}
+      if (expertOnboarding) {
+        navigate('/join-as-expert?verified=1', { replace: true })
+        return
+      }
       const destination = data.user.profile?.completed
         ? next || '/dashboard'
         : '/onboarding' + (next ? '?next=' + encodeURIComponent(next) : '')
