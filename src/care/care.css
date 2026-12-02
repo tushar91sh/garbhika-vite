@@ -235,3 +235,17 @@
 .expert-details-bio{display:grid;gap:6px;margin-top:16px;padding:14px;border:1px solid var(--d-line,#4a3a51);border-radius:12px;background:var(--d-bg2,#211a26)}
 .expert-details-bio span{font-size:12px;font-weight:700;color:var(--d-muted,#b8aabd)}
 .expert-details-bio p{margin:0;white-space:pre-wrap;line-height:1.6;color:var(--d-text,#f4eaf6)}
+.expert-dashboard-notice{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0;padding:18px 20px;border:1px solid #8b5a91;border-radius:16px;background:linear-gradient(135deg,rgba(142,78,154,.18),rgba(64,43,73,.45));color:var(--d-text,#f8effa)}
+.expert-dashboard-notice strong{display:block;font-size:16px}
+.expert-dashboard-notice p{margin:6px 0 0;color:var(--d-muted,#d0c2d5);font-size:14px;line-height:1.55}
+.expert-dashboard-notice button{flex:none;min-height:42px;padding:9px 15px;border:1px solid #a876b2;border-radius:11px;background:#74457f;color:#fff;font-weight:650;cursor:pointer}
+@media(max-width:620px){.expert-dashboard-notice{align-items:stretch;flex-direction:column;padding:16px}.expert-dashboard-notice button{width:100%}}
+
+.expert-next-step{display:grid;gap:12px;padding:20px;border:1px solid #70517b;border-radius:16px;background:linear-gradient(145deg,#2c2034,#1d1722);color:var(--d-text,#f8effa)}
+.expert-next-step h3{margin:0;color:#f8effa;font-size:clamp(20px,3vw,26px)}
+.expert-next-step>p:not(.care-badge){margin:0;color:var(--d-muted,#d0c2d5);font-size:14px;line-height:1.6}
+.expert-next-step-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.expert-next-step-actions button{min-height:44px;padding:10px 16px;border:1px solid #70517b;border-radius:12px;font-weight:650;cursor:pointer}
+.expert-next-step-actions button.primary{border-color:#b27abd;background:linear-gradient(135deg,#8d4f9b,#6a3a78);color:#fff}
+.expert-next-step-actions button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+@media(max-width:620px){.expert-next-step{padding:16px}.expert-next-step-actions{display:grid}.expert-next-step-actions button{width:100%}}
