@@ -1,25 +1,3 @@
-@font-face {
-  font-family: Inter;
-  src: url('/garbhika-home/inter-latin.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Playfair Display';
-  src: url('/garbhika-home/playfair-display-latin.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Playfair Display';
-  src: url('/garbhika-home/playfair-display-italic-latin.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400 900;
-  font-display: swap;
-}
-
 .reference-home {
   background: #0f0014;
   -webkit-font-smoothing: antialiased;

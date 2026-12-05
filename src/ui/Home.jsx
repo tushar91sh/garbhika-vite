@@ -157,7 +157,7 @@ export default class Home extends Component {
             <UiTag tag="div" style={css("position:relative;flex:1;width:100%;max-width:1280px;margin:0 auto;padding:clamp(120px,14vh,160px) 24px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:48px;align-items:center")}>
               <UiTag tag="div" style={css("display:flex;flex-direction:column;gap:28px")}>
                 <UiTag tag="span" data-rise="" style={css("display:inline-flex;align-items:center;gap:10px;width:fit-content;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,247,253,0.18);background:rgba(255,247,253,0.05);font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#e9b5ed")}><UiTag tag="span" data-v="pulse" style={css("width:7px;height:7px;border-radius:999px;background:#e9b5ed")}></UiTag>Welcome to Garbhika</UiTag>
-                <UiTag tag="h1" style={css("margin:0;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(46px,6.2vw,92px);line-height:1.0;letter-spacing:-0.04em;color:#fff7fd")}>
+                <UiTag tag="h1" style={css("margin:0;font-family:var(--garbhika-heading-font);font-weight:650;font-size:clamp(46px,6.2vw,92px);line-height:1.0;letter-spacing:-0.04em;color:#fff7fd")}>
                   <UiTag tag="span" data-w="" style={css("display:inline-block")}>A</UiTag> <UiTag tag="span" data-w="" style={css("display:inline-block")}>More</UiTag> <UiTag tag="span" data-w="" style={css("display:inline-block")}>Supported</UiTag> <UiTag tag="span" data-w="" style={css("display:inline-block")}>Pregnancy</UiTag> <UiTag tag="span" data-w="" style={css("display:inline-block")}>Journey</UiTag> <UiTag tag="span" data-w="" style={css("display:inline-block")}>Begins</UiTag> <UiTag tag="span" data-w="" style={css("display:inline-block")}>with</UiTag> <UiTag tag="em" data-w="" style={css("display:inline-block;font-style:italic;color:#e9b5ed")}>Garbhika</UiTag>
                 </UiTag>
                 <UiTag tag="p" data-rise="" style={css("margin:0;max-width:540px;font-size:18px;line-height:1.65;color:rgba(255,247,253,0.78);text-wrap:pretty")}>Pregnancy is a beautiful journey, but it can also bring new questions, physical changes and emotional challenges. Garbhika brings together pregnancy guidance, wellness support and expert-led services to help you navigate this journey with greater awareness and confidence.</UiTag>
@@ -185,7 +185,7 @@ export default class Home extends Component {
               </UiTag>
             </UiTag>
             <UiTag tag="div" style={css("position:relative;border-top:1px solid rgba(255,247,253,0.1);padding:22px 0;overflow:hidden")}>
-              <UiTag tag="div" aria-hidden="true" data-v="marquee" style={css("display:flex;width:max-content;gap:40px;font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(22px,2.4vw,32px);color:rgba(255,247,253,0.55);white-space:nowrap")}>
+              <UiTag tag="div" aria-hidden="true" data-v="marquee" style={css("display:flex;width:max-content;gap:40px;font-family:var(--garbhika-heading-font);font-style:italic;font-size:clamp(22px,2.4vw,32px);color:rgba(255,247,253,0.55);white-space:nowrap")}>
                 <UiTag tag="span">Garbh Sanskar</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Pregnancy Yoga</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Pregnancy Nutrition</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Psychological Support</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Mental Wellness</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Pregnancy Guidance</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag>
                 <UiTag tag="span">Garbh Sanskar</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Pregnancy Yoga</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Pregnancy Nutrition</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Psychological Support</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Mental Wellness</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span">Pregnancy Guidance</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag>
               </UiTag>
@@ -197,7 +197,7 @@ export default class Home extends Component {
               <UiTag tag="div" style={css(`flex:1;min-height:0;width:100%;max-width:1280px;margin:0 auto;padding:92px 24px 16px;display:grid;grid-template-columns:${j.cols};gap:16px 48px;align-items:center;align-content:center`)}>
                 <UiTag tag="div" style={css(`display:flex;flex-direction:column;gap:14px;order:${j.textOrder}`)}>
                   {j.roomy && <><UiTag tag="span" style={css("font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#7a4f80")}>Holistic Pregnancy Support for Every Stage</UiTag></>}
-                  <UiTag tag="h2" style={css("margin:0;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(26px,min(4.6vw,6.4vh),64px);line-height:1.06;letter-spacing:-0.03em;color:#0f0014;text-wrap:balance")}>{j.title}</UiTag>
+                  <UiTag tag="h2" style={css("margin:0;font-family:var(--garbhika-heading-font);font-weight:500;font-size:clamp(26px,min(4.6vw,6.4vh),64px);line-height:1.06;letter-spacing:-0.03em;color:#0f0014;text-wrap:balance")}>{j.title}</UiTag>
                   <UiTag tag="p" style={css("margin:0;max-width:520px;font-size:clamp(14px,min(1.4vw,2.2vh),18px);line-height:1.6;color:#4d444c")}>{j.body}</UiTag>
                   {j.roomy && <>
                     <UiTag tag="div" style={css("display:flex;flex-wrap:wrap;gap:8px")}>
@@ -210,7 +210,7 @@ export default class Home extends Component {
                   <UiTag tag="div" style={css(`position:absolute;width:${j.size};aspect-ratio:1;border-radius:999px;background:${j.circle};box-shadow:0 30px 90px rgba(51,13,59,0.28);transition:width .5s cubic-bezier(.2,.7,.2,1), background .6s ease`)}></UiTag>
                   <UiTag tag="div" style={css(`position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:${j.ink}`)}>
                     <UiTag tag="span" style={css("font-size:12px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;opacity:0.8")}>{j.kicker}</UiTag>
-                    <UiTag tag="span" style={css("font-family:'Playfair Display',serif;font-size:clamp(44px,min(11vw,13vh),150px);line-height:0.9;letter-spacing:-0.04em;font-variant-numeric:tabular-nums")}>{j.big}</UiTag>
+                    <UiTag tag="span" style={css("font-family:var(--garbhika-heading-font);font-size:clamp(44px,min(11vw,13vh),150px);line-height:0.9;letter-spacing:-0.04em;font-variant-numeric:tabular-nums")}>{j.big}</UiTag>
                     <UiTag tag="span" style={css("font-size:14px;opacity:0.85")}>{j.unit}</UiTag>
                   </UiTag>
                 </UiTag>
@@ -231,15 +231,15 @@ export default class Home extends Component {
           <UiTag tag="section" style={css("background:#0f0014;color:#fff7fd;padding:clamp(80px,10vw,140px) 0")}>
             <UiTag tag="div" style={css("max-width:1280px;margin:0 auto;padding:0 24px")}>
               <UiTag tag="div" style={css("display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:48px")}>
-                <UiTag tag="h2" style={css("margin:0;max-width:720px;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(38px,5.4vw,76px);line-height:1.02;letter-spacing:-0.035em")}>Our Pregnancy <UiTag tag="em" style={css("color:#e9b5ed")}>Wellness</UiTag> Services</UiTag>
+                <UiTag tag="h2" style={css("margin:0;max-width:720px;font-family:var(--garbhika-heading-font);font-weight:500;font-size:clamp(38px,5.4vw,76px);line-height:1.02;letter-spacing:-0.035em")}>Our Pregnancy <UiTag tag="em" style={css("color:#e9b5ed")}>Wellness</UiTag> Services</UiTag>
                 <UiTag tag="a" href={routeHref("Services.dc.html")} style={css("display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap;padding:12px 22px;border-radius:999px;border:1px solid rgba(255,247,253,0.3);color:#fff7fd;font-size:14px;text-decoration:none")} hover={css("background:#fff7fd;color:#0f0014")}>All services <UiTag tag="span" className="material-symbols-outlined" style={css("font-size:16px")}>arrow_forward</UiTag></UiTag>
               </UiTag>
               <UiTag tag="div" style={css("border-bottom:1px solid rgba(255,247,253,0.14)")}>
                 {services.map((c, index) => <Fragment key={index}>
                   <UiTag tag="a" href={routeHref(c.href)} onMouseEnter={c.enter} onFocus={c.enter} style={css(`display:grid;grid-template-columns:minmax(48px,90px) minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:${c.pad};border-top:1px solid rgba(255,247,253,0.14);border-radius:${c.radius};background:${c.bg};color:${c.color};text-decoration:none;transition:background .35s ease, padding .35s ease, border-radius .35s ease, color .35s ease`)}>
-                    <UiTag tag="span" style={css("font-family:'Playfair Display',serif;font-style:italic;font-size:22px;opacity:0.6")}>{c.n}</UiTag>
+                    <UiTag tag="span" style={css("font-family:var(--garbhika-heading-font);font-style:italic;font-size:22px;opacity:0.6")}>{c.n}</UiTag>
                     <UiTag tag="span" style={css("display:flex;flex-direction:column;gap:10px;min-width:0")}>
-                      <UiTag tag="span" style={css("font-family:'Playfair Display',serif;font-size:clamp(26px,3.6vw,48px);line-height:1.1;letter-spacing:-0.02em")}>{c.heading}</UiTag>
+                      <UiTag tag="span" style={css("font-family:var(--garbhika-heading-font);font-size:clamp(26px,3.6vw,48px);line-height:1.1;letter-spacing:-0.02em")}>{c.heading}</UiTag>
                       {c.open && <><UiTag tag="span" style={css("max-width:620px;font-size:16px;line-height:1.6;opacity:0.8")}>{c.body}</UiTag></>}
                     </UiTag>
                     <UiTag tag="span" style={css(`display:grid;place-items:center;width:56px;height:56px;border-radius:999px;border:1px solid ${c.arrowBorder};background:${c.arrowBg};color:${c.arrowColor};transition:all .35s ease`)}><UiTag tag="span" className="material-symbols-outlined" style={css(`transform:rotate(${c.rot});transition:transform .35s ease`)}>arrow_forward</UiTag></UiTag>
@@ -253,7 +253,7 @@ export default class Home extends Component {
             <UiTag tag="div" style={css("max-width:1280px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px")}>
               {stats.map((s, index) => <Fragment key={index}>
                 <UiTag tag="div" style={css("display:flex;flex-direction:column;gap:6px;padding-top:18px;border-top:2px solid #0f0014")}>
-                  <UiTag tag="span" style={css("font-family:'Playfair Display',serif;font-size:clamp(56px,7vw,96px);line-height:1;letter-spacing:-0.04em;font-variant-numeric:tabular-nums")}>{s.value}</UiTag>
+                  <UiTag tag="span" style={css("font-family:var(--garbhika-heading-font);font-size:clamp(56px,7vw,96px);line-height:1;letter-spacing:-0.04em;font-variant-numeric:tabular-nums")}>{s.value}</UiTag>
                   <UiTag tag="span" style={css("font-size:15px;font-weight:500")}>{s.label}</UiTag>
                 </UiTag>
               </Fragment>)}
@@ -263,7 +263,7 @@ export default class Home extends Component {
           <UiTag tag="section" style={css("background:#fff7fd;padding:clamp(80px,10vw,140px) 0")}>
             <UiTag tag="div" style={css("max-width:1280px;margin:0 auto;padding:0 24px")}>
               <UiTag tag="span" style={css("display:block;margin-bottom:28px;font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#7a4f80")}>Why Garbhika?</UiTag>
-              <UiTag tag="blockquote" data-v="quote" style={css("margin:0 0 72px;font-family:'Playfair Display',serif;font-weight:400;font-style:italic;font-size:clamp(34px,5.4vw,80px);line-height:1.08;letter-spacing:-0.03em;color:#0f0014;text-wrap:balance")}>“Garbhika gave me a village I didn’t know I was missing during my first pregnancy.”<UiTag tag="span" style={css("display:block;margin-top:24px;font-family:Inter,sans-serif;font-style:normal;font-size:15px;letter-spacing:0;color:#4d444c")}>— Kavya R., First-time mother</UiTag></UiTag>
+              <UiTag tag="blockquote" data-v="quote" style={css("margin:0 0 72px;font-family:var(--garbhika-heading-font);font-weight:400;font-style:italic;font-size:clamp(34px,5.4vw,80px);line-height:1.08;letter-spacing:-0.03em;color:#0f0014;text-wrap:balance")}>“Garbhika gave me a village I didn’t know I was missing during my first pregnancy.”<UiTag tag="span" style={css("display:block;margin-top:24px;font-family:var(--garbhika-body-font);font-style:normal;font-size:15px;letter-spacing:0;color:#4d444c")}>— Kavya R., First-time mother</UiTag></UiTag>
               <UiTag tag="div" style={css("display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0")}>
                 {diffs.map((d, index) => <Fragment key={index}>
                   <UiTag tag="div" style={css("display:flex;flex-direction:column;gap:18px;padding:28px 28px 32px 0;border-top:1px solid #d0c3cd")}>
@@ -279,7 +279,7 @@ export default class Home extends Component {
             <UiTag tag="div" style={css("max-width:1280px;margin:0 auto;padding:0 24px")}>
               <UiTag tag="div" style={css("display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:36px")}>
                 <UiTag tag="div" style={css("max-width:620px;display:flex;flex-direction:column;gap:14px")}>
-                  <UiTag tag="h2" style={css("margin:0;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-0.03em;color:#0f0014")}>Learn More About Pregnancy</UiTag>
+                  <UiTag tag="h2" style={css("margin:0;font-family:var(--garbhika-heading-font);font-weight:500;font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-0.03em;color:#0f0014")}>Learn More About Pregnancy</UiTag>
                   <UiTag tag="p" style={css("margin:0;font-size:17px;line-height:1.65;color:#4d444c")}>From first trimester symptoms and pregnancy diet to prenatal yoga, Garbh Sanskar and birth preparation, our <UiTag tag="a" href={routeHref("Resources.dc.html")}>educational resources</UiTag> help you explore important pregnancy topics.</UiTag>
                 </UiTag>
                 <UiTag tag="a" href={routeHref("Resources.dc.html")} style={css("display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap;padding:12px 22px;border-radius:999px;background:#0f0014;color:#fff;font-size:14px;text-decoration:none")} hover={css("background:#330d3b;color:#fff")}>Resources <UiTag tag="span" className="material-symbols-outlined" style={css("font-size:16px")}>arrow_forward</UiTag></UiTag>
@@ -291,7 +291,7 @@ export default class Home extends Component {
                     <UiTag tag="span" style={css("position:absolute;inset:0;background:linear-gradient(to top,rgba(15,0,20,0.9),rgba(15,0,20,0.05) 65%)")}></UiTag>
                     <UiTag tag="span" style={css("position:relative;display:flex;flex-direction:column;gap:10px;padding:26px")}>
                       <UiTag tag="span" style={css("font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#e9b5ed")}>{r.category} · {r.readTime}</UiTag>
-                      <UiTag tag="span" style={css("font-family:'Playfair Display',serif;font-size:24px;line-height:1.25;color:#fff7fd")}>{r.title}</UiTag>
+                      <UiTag tag="span" style={css("font-family:var(--garbhika-heading-font);font-size:24px;line-height:1.25;color:#fff7fd")}>{r.title}</UiTag>
                     </UiTag>
                   </UiTag>
                 </Fragment>)}
@@ -300,7 +300,7 @@ export default class Home extends Component {
           </UiTag>
 
           <UiTag tag="section" style={css("position:relative;background:#330d3b;color:#fff7fd;padding:clamp(72px,9vw,120px) 0 clamp(80px,10vw,130px);overflow:hidden")}>
-            <UiTag tag="div" aria-hidden="true" data-v="marquee2" style={css("display:flex;width:max-content;gap:48px;font-family:'Playfair Display',serif;font-size:clamp(64px,11vw,170px);line-height:1;letter-spacing:-0.04em;white-space:nowrap;color:#fff7fd")}>
+            <UiTag tag="div" aria-hidden="true" data-v="marquee2" style={css("display:flex;width:max-content;gap:48px;font-family:var(--garbhika-heading-font);font-size:clamp(64px,11vw,170px);line-height:1;letter-spacing:-0.04em;white-space:nowrap;color:#fff7fd")}>
               <UiTag tag="span">Begin Your Garbhika Journey</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span" style={css("font-style:italic;color:#e9b5ed")}>Begin Your Garbhika Journey</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag>
               <UiTag tag="span">Begin Your Garbhika Journey</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag><UiTag tag="span" style={css("font-style:italic;color:#e9b5ed")}>Begin Your Garbhika Journey</UiTag><UiTag tag="span" style={css("color:#e9b5ed")}>✦</UiTag>
             </UiTag>

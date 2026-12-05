@@ -73,7 +73,7 @@ export default function Footer() {
     }
   }
 
-  const serif = "font-['Playfair_Display',serif]"
+  const serif = "font-serif"
 
   return (
     <footer className="w-full border-t border-[rgba(208,195,205,0.4)] bg-[#faf1fa] pt-24">

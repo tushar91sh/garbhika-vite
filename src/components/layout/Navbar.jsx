@@ -21,7 +21,7 @@ const navLinks = [
   { to: '/join-as-expert', label: 'Become an Expert' },
 ]
 
-const serif = "font-['Playfair_Display',serif]"
+const serif = "font-serif"
 
 const pillBase = 'inline-flex items-center rounded-full px-[14px] py-[10px] text-sm no-underline transition-colors'
 const pillOn = 'bg-[#efe5ee] text-[#0f0014]'

@@ -41,7 +41,7 @@
   display: block;
   margin: 0;
   color: var(--pink);
-  font: 700 10px/1.15 Inter, sans-serif;
+  font: 700 10px/1.15 var(--garbhika-body-font);
   text-transform: uppercase;
   letter-spacing: .16em;
 }
@@ -146,7 +146,7 @@ html[dir=rtl] .reference-workspace .care-main { margin: 0; }
   border-bottom: 1px solid var(--line);
 }
 .workspace-heading { flex: 1; min-width: 0; }
-.reference-workspace .care-top h1 { margin: 0; font: 600 17px/1.25 Inter, system-ui, sans-serif; }
+.reference-workspace .care-top h1 { margin: 0; font: 600 17px/1.25 var(--garbhika-heading-font); }
 .reference-workspace .care-top p { margin: 1px 0 0; color: #7f747d; font-size: 12px; }
 .workspace-header-actions { display: flex; gap: 6px; }
 .reference-workspace .workspace-icon-button {
@@ -165,7 +165,7 @@ html[dir=rtl] .reference-workspace .care-main { margin: 0; }
 .reference-workspace .care-card > header { align-items: center; gap: 10px; flex-wrap: wrap; }
 .reference-workspace .care-card > header h2 { margin: 0; }
 .reference-workspace .care-modal { background: #fff; border: 1px solid var(--line); border-radius: 20px; }
-.reference-workspace .care-stat { font-family: 'Playfair Display', Georgia, serif; }
+.reference-workspace .care-stat { font-family: var(--garbhika-heading-font); }
 .reference-workspace .care-field > span { color: #4d444c; font-weight: 500; }
 .reference-workspace .care-field input, .reference-workspace .care-field select, .reference-workspace .care-field textarea {
   background: #fff;
@@ -217,14 +217,14 @@ html[dir=rtl] .reference-workspace .care-main { margin: 0; }
 .reference-workspace .workspace-hero h2 {
   margin: 6px 0 8px;
   color: inherit;
-  font: 500 clamp(26px,3vw,36px)/1.15 'Playfair Display', Georgia, serif;
+  font: 650 clamp(26px,3vw,36px)/1.15 var(--garbhika-heading-font);
   text-wrap: balance;
 }
 .workspace-eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
 .reference-workspace .workspace-hero p { max-width: 560px; margin: 0; font-size: 15px; line-height: 1.6; color: rgba(255,247,253,.8); }
 .workspace-ring { display: grid; place-items: center; width: 120px; height: 120px; flex: none; border-radius: 50%; background: conic-gradient(var(--pink) var(--progress), rgba(255,247,253,.15) 0); }
 .workspace-ring > div { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--plum); }
-.workspace-ring strong { font: 400 30px/1.12 'Playfair Display', Georgia, serif; }
+.workspace-ring strong { font: 400 30px/1.12 var(--garbhika-heading-font); }
 .workspace-ring small { color: rgba(255,247,253,.7); font-size: 11px; }
 .workspace-setup-grid { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 16px; align-items: start; }
 .workspace-setup-aside { display: grid; gap: 16px; }

@@ -42,10 +42,7 @@ class Connected extends Component {
         : 'Choose an available time'
     const result = v.bookingResult
     return <div className="zip-ui zip-BookConsultation">
-      <UiHead title="Book a Consultation — Garbhika" links={[
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap' },
-      ]} css={'*{box-sizing:border-box}body{margin:0;background:#fff7fd;color:#1e1a20;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}a{color:#330d3b}'} />
+      <UiHead title="Book a Consultation — Garbhika" css={'*{box-sizing:border-box}body{margin:0;background:#fff7fd;color:#1e1a20;font-family:var(--garbhika-body-font);-webkit-font-smoothing:antialiased}a{color:#330d3b}'} />
       <Navigation active="" />
       <main className="zip-consultation-main">
         <section className="zip-consultation-intro">

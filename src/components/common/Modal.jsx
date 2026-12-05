@@ -31,7 +31,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
         className="relative w-full max-w-[520px] max-h-[calc(100vh-32px)] overflow-y-auto rounded-[28px] bg-[#fff7fd] p-8 shadow-[0_30px_90px_rgba(15,0,20,0.35)]"
       >
         <div className="flex items-start justify-between gap-4 mb-6">
-          <h3 className="m-0 pr-4 font-['Playfair_Display',serif] text-[28px] font-medium leading-[1.2] text-[#0f0014]">{title}</h3>
+          <h3 className="m-0 pr-4 font-serif text-[28px] font-medium leading-[1.2] text-[#0f0014]">{title}</h3>
           <button
             onClick={onClose}
             aria-label="Close"

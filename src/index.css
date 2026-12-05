@@ -1,3 +1,5 @@
+@import './typography.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -66,7 +68,7 @@ body {
   align-items: center;
   border-radius: 9999px;
   padding: 0.65rem 0.85rem;
-  font-family: Inter, sans-serif;
+  font-family: var(--garbhika-body-font);
   font-size: 0.875rem;
   color: #4d444c;
   transition: color 180ms ease, background-color 180ms ease;
@@ -94,7 +96,7 @@ body {
   display: block;
   border-radius: 0.9rem;
   padding: 0.85rem 1rem;
-  font-family: Inter, sans-serif;
+  font-family: var(--garbhika-body-font);
   font-size: 0.95rem;
   color: #4d444c;
   transition: background-color 180ms ease, color 180ms ease;

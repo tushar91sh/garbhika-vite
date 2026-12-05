@@ -8,7 +8,7 @@ import { services } from '../../data/services.js'
  * UI only — no data fetching or business logic lives here.
  */
 
-export const serif = "font-['Playfair_Display',serif]"
+export const serif = "font-serif"
 
 export const wrap = 'max-w-[1200px] mx-auto px-6'
 
