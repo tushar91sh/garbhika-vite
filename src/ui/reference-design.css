@@ -1,0 +1,53 @@
+@font-face {
+  font-family: Inter;
+  src: url('/garbhika-home/inter-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/garbhika-home/playfair-display-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/garbhika-home/playfair-display-italic-latin.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+.reference-home {
+  background: #0f0014;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.reference-home a:focus-visible { outline: 3px solid #bb83c2 !important; outline-offset: 3px; }
+.reference-home [data-v='orbit'] > a { z-index: 1; }
+.reference-home [data-v='orbit'] > a:is(:hover,:focus-visible) { z-index: 2; }
+.reference-home .home-journey-stage-label { padding-bottom: 2px; }
+.reference-home [data-v='stats'] > div { min-width: 0; }
+
+@media (max-width: 720px) {
+  .reference-home .home-orbit { inset: 9% 15% !important; }
+  .reference-home [data-v='chip'] {
+    gap: 4px !important;
+    padding: 7px 9px !important;
+    font-size: 11px !important;
+  }
+  .reference-home [data-v='chip'] .material-symbols-outlined { font-size: 14px !important; }
+  .reference-home .home-journey > div > div:nth-child(2) > div { grid-template-columns: repeat(3,minmax(0,1fr)) !important; row-gap: 10px !important; }
+  .reference-home .home-journey-stage-label { font-size: 11px !important; white-space: normal !important; }
+  .reference-home [data-v='hero'] h1 { font-size: clamp(38px,10vw,62px) !important; }
+}
+@media (max-width: 420px) {
+  .reference-home [data-v='hero'] > div:nth-child(3) { padding-inline: 18px !important; }
+  .reference-home .home-journey > div > div:first-child { padding-top: 76px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .reference-home * { transition: none !important; }
+}

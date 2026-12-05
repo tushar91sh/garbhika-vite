@@ -1,9 +1,7 @@
-import {ApplicationPanel} from './ExpertOnboarding.jsx'
+import { ApplicationPanel } from './ExpertOnboarding.jsx'
 import {L} from '../i18n/Locale.jsx'
 import {RequestSlotPicker,CareTasksEditor,CredentialDocuments} from './AdvancedCare.jsx'
 import { useEffect,useState } from 'react'
-import { useDispatch } from 'react-redux'
-import { syncSession } from '../features/auth/authSlice.js'
 import { get,post } from '../api/client.js'
 import { call } from './api.js'
 import { useData,Status,Card,Field,Select,Toggle,Empty,Badge,Modal,ActionForm,Table,fmt,money } from './ui.jsx'
@@ -59,7 +57,7 @@ export function ExpertBookings() {
   )
 }
 
-export function ExpertCalendar() {
+export function ExpertCalendar({ setup = false, onSave } = {}) {
   const resource = useData('/expert/availability')
   const [form, setForm] = useState(null)
   const [override, setOverride] = useState({ date: '', start: '09:00', end: '17:00', closed: true })
@@ -74,10 +72,11 @@ export function ExpertCalendar() {
     <Status resource={resource}>
       {() => form ? (
         <div className="care-stack">
-          <GoogleCalendar />
+          {!setup && <GoogleCalendar />}
           <Card title="Weekly availability (IST)">
             <ActionForm
               label="Save availability"
+              onDone={onSave}
               onSubmit={() => call('/expert/availability', {
                 ...form,
                 weekly: form.weekly.map(item => ({ ...item })),
@@ -210,7 +209,7 @@ export function ExpertCalendar() {
               </div>
             </ActionForm>
           </Card>
-          <Sessions expert />
+          {!setup && <Sessions expert />}
         </div>
       ) : null}
     </Status>
@@ -222,7 +221,108 @@ function NoteEditor({bookingId}){const r=useData(`/bookings/${bookingId}/note`),
 export function ExpertEarnings(){const r=useData('/expert/earnings');return <Status resource={r}>{d=><div className="care-stack"><div className="care-grid">{[['Gross',d.gross],['Platform fee',d.fee],['Net',d.net]].map(([label,n])=><Card key={label} title={label}><div className="care-stat">{money(n)}</div></Card>)}</div><Card title="Session earnings"><Table items={d.items} columns={ [['date','Session',x=>fmt(x.date)],['gross','Gross',x=>money(x.gross)],['fee','Fee',x=>money(x.fee)],['net','Net',x=>money(x.net)],['paid','Payout',x=>x.paid?'Batched':'Awaiting eligibility']]}/></Card><Card title="Payout statements"><Table items={d.payouts} columns={[['createdAt','Date',x=>fmt(x.createdAt)],['gross','Gross',x=>money(x.gross)],['tds','TDS',x=>money(x.tds)],['net','Net',x=>money(x.net)],['status','Status'],['utr','UTR']]}/><L as="p" className="care-subtle">Payout eligibility starts 48 hours after completion and requires a published note. Batches run on the 1st and 16th. Transfers are recorded after bank processing.</L></Card></div>}</Status>}
 export function ExpertReviews(){const r=useData('/expert/reviews');return <Status resource={r}>{d=><Card title="Your reviews">{d.items.map(x=><div className="care-row" key={x._id}><L as="strong">{'★'.repeat(x.stars)} · {x.mother?.name}</L><L as="p" translate="no">{x.text}</L>{x.reply?<L as="p">Your reply: {x.reply}</L>:<ActionForm label="Reply once" onSubmit={f=>post(`/reviews/${x._id}/reply`,{text:f.get('text')})} onDone={r.reload}><Field name="text" label="Reply" required/></ActionForm>}</div>)}{!d.items.length&&<Empty>No reviews yet.</Empty>}</Card>}</Status>}
 export function ExpertGroups(){const r=useData('/expert/groups');return <Status resource={r}>{d=><div className="care-stack"><Card title="Your group sessions"><Table items={d.items} columns={[['title','Session'],['startAt','Starts',x=>fmt(x.startAt)],['status','Status'],['capacity','Capacity'],['registrations','Registered',x=>x.registrations.length]]}/></Card><Card title="Create a group session"><ActionForm label="Submit for admin review" onSubmit={f=>post('/expert/groups',{title:f.get('title'),startAt:new Date(f.get('startAt')).toISOString(),durationMin:Number(f.get('durationMin')),capacity:Number(f.get('capacity')),priceInr:Number(f.get('priceInr')),audience:f.get('audience')})} onDone={r.reload}><Field name="title" label="Title" required/><Field name="startAt" label="Starts (your timezone)" type="datetime-local" required/><Field name="durationMin" label="Duration (minutes)" type="number" min={15} max={180} defaultValue={60} required/><Field name="capacity" label="Capacity" type="number" min={1} max={500} defaultValue={20} required/><Field name="priceInr" label="Ticket price (INR)" type="number" min={0} defaultValue={0} required/><Field name="audience" label="Audience / pregnancy stage" required/></ActionForm></Card></div>}</Status>}
-export function ExpertProfile(){const r=useData('/expert/profile',15000),dispatch=useDispatch(),[accepting,setAccepting]=useState(false),[acceptingDirty,setAcceptingDirty]=useState(false);useEffect(()=>{if(r.data&&!acceptingDirty)setAccepting(r.data.profile.accepting)},[r.data,acceptingDirty]);return <Status resource={r}>{d=><div className="care-stack"><Card title="Application status"><div className="care-actions"><Badge>{d.profile.verification.status}</Badge>{d.profile.verification.reason&&<L as="span">{d.profile.verification.reason}</L>}<L as="button" onClick={async()=>{await dispatch(syncSession()).unwrap();r.reload()}}>Refresh approval status</L></div>{d.profile.verification.status==='pending'&&<L as="p" className="care-subtle">After admin approval, refresh here if the status does not update automatically.</L>}{d.profile.verification.status==='approved'&&d.profile.verification.expiresAt&&<L as="p">Credentials expire {fmt(d.profile.verification.expiresAt)}</L>}</Card><ApplicationPanel/><Card title="Public profile"><ActionForm label="Save profile" onSubmit={f=>call('/expert/profile',{headline:f.get('headline'),bio:f.get('bio'),city:f.get('city'),languages:String(f.get('languages')).split(',').map(s=>s.trim()),...(d.profile.verification.status==='approved'?{accepting}:{})},'PUT')} onDone={()=>{setAcceptingDirty(false);r.reload()}}><Field name="headline" label="Headline" defaultValue={d.profile.headline}/><Field label="Bio"><textarea name="bio" defaultValue={d.profile.bio}/></Field><Field name="city" label="City" defaultValue={d.profile.city}/><Field name="languages" label="Languages (comma separated)" defaultValue={d.profile.languages.join(', ')}/>{d.profile.verification.status==='approved'&&<Toggle label="Accepting bookings" checked={accepting} onChange={v=>{setAccepting(v);setAcceptingDirty(true)}}/>}</ActionForm></Card>{d.profile.verification.status==='approved'&&<Card title="Your services">{d.services.map(s=><div key={s._id} className="care-row"><L as="strong">{s.title}</L><L as="p">{s.durationMin} min · {money(s.priceInr)}</L></div>)}<ActionForm label="Add service" onSubmit={f=>post('/expert/services',{type:f.get('type'),title:f.get('title'),durationMin:Number(f.get('durationMin')),priceInr:Number(f.get('priceInr'))})} onDone={r.reload}><Field name="title" label="Session title" required/><Field label="Service"><select name="type">{['garbh','yoga','nutrition','psych','mental','guidance','lactation'].map(x=><L as="option" key={x}>{x}</L>)}</select></Field><Field label="Duration in minutes" name="durationMin" type="number" min={15} max={120} defaultValue={45} required/><Field label="Price (INR)" name="priceInr" type="number" min={500} max={3000} defaultValue={1200} required/></ActionForm></Card>}</div>}</Status>}
+const serviceLabels = {
+  garbh: 'Garbh Sanskar & Coaching',
+  yoga: 'Pregnancy Yoga',
+  nutrition: 'Pregnancy Nutrition',
+  psych: 'Psychological Support',
+  mental: 'Mental Wellness',
+  guidance: 'Pregnancy Guidance',
+  lactation: 'Lactation',
+}
+
+export function ExpertProfileEditor({ profile, onSave, compact = false }) {
+  const [accepting, setAccepting] = useState(null)
+  const approved = profile.verification.status === 'approved'
+  const openForBookings = accepting ?? profile.accepting
+
+  return (
+    <ActionForm
+      label="Save profile"
+      revealSubmitOnEdit={compact}
+      onSubmit={form => call('/expert/profile', {
+        headline: form.get('headline'),
+        languages: String(form.get('languages')).split(',').map(language => language.trim()).filter(Boolean),
+        bio: form.get('bio'),
+        ...(!compact ? { city: form.get('city'), photoUrl: form.get('photoUrl') } : {}),
+        ...(approved && accepting !== null ? { accepting } : {}),
+      }, 'PUT')}
+      onDone={onSave}
+    >
+      <div className="workspace-field-grid">
+        <Field name="headline" label="Headline" defaultValue={profile.headline}/>
+        <Field name="languages" label="Languages (comma separated)" defaultValue={profile.languages?.join(', ')}/>
+      </div>
+      <Field label="Bio (shown to mothers)">
+        <textarea name="bio" rows={3} defaultValue={profile.bio}/>
+      </Field>
+      {!compact && <div className="workspace-field-grid">
+        <Field name="city" label="City" defaultValue={profile.city}/>
+        <Field name="photoUrl" label="Public photo URL" defaultValue={profile.photoUrl}/>
+      </div>}
+      {approved && !compact && <Toggle label="Accepting bookings" checked={openForBookings} onChange={setAccepting}/>}
+    </ActionForm>
+  )
+}
+
+export function ExpertServiceEditor({ profile, services, onSave }) {
+  const selected = profile.serviceTypes?.length ? profile.serviceTypes : Object.keys(serviceLabels)
+  const approved = profile.verification.status === 'approved'
+
+  return (
+    <div className="care-stack">
+      {services.map(service => (
+        <div key={service._id} className="workspace-service-row">
+          <L as="strong">{service.title}</L>
+          <span>{service.durationMin} min</span>
+          <span>{money(service.priceInr)}</span>
+        </div>
+      ))}
+      {!approved && (
+        <>
+          {profile.serviceTypes?.map(type => <L as="div" key={type} className="workspace-service-row">{serviceLabels[type] || type}</L>)}
+          <L as="p" className="care-subtle">You can add session prices and durations after admin approval.</L>
+        </>
+      )}
+      {approved && (
+        <ActionForm
+          label="Add service"
+          onSubmit={form => post('/expert/services', {
+            type: form.get('type'),
+            title: form.get('title'),
+            durationMin: Number(form.get('durationMin')),
+            priceInr: Number(form.get('priceInr')),
+          })}
+          onDone={onSave}
+        >
+          <Field name="title" label="Session title" required/>
+          <Field label="Service">
+            <select name="type">{selected.map(type => <L as="option" value={type} key={type}>{serviceLabels[type] || type}</L>)}</select>
+          </Field>
+          <div className="workspace-field-grid">
+            <Field label="Duration in minutes" name="durationMin" type="number" min={15} max={120} defaultValue={45} required/>
+            <Field label="Price (INR)" name="priceInr" type="number" min={500} max={3000} defaultValue={1200} required/>
+          </div>
+        </ActionForm>
+      )}
+    </div>
+  )
+}
+export function ExpertProfile() {
+  const resource = useData('/expert/profile', 15000)
+  return <Status resource={resource}>{({profile, services})=>(
+    <div className="care-stack">
+      <Card title="Application status" action={<Badge>{profile.verification.status}</Badge>}>
+        {profile.verification.reason && <L as="p">{profile.verification.reason}</L>}
+        <L as="button" type="button" onClick={resource.reload}>Refresh approval status</L>
+      </Card>
+      <ApplicationPanel onUpdate={resource.reload}/>
+      <Card title="Public profile"><ExpertProfileEditor profile={profile} onSave={resource.reload}/></Card>
+      {profile.verification.status === 'approved' && <Card title="Your services"><ExpertServiceEditor profile={profile} services={services} onSave={resource.reload}/></Card>}
+    </div>
+  )}</Status>
+}
+
 export async function upload(file){if(file.size>10*1024*1024)throw new Error('File must be no larger than 10 MB.');const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});return post('/care/documents',{name:file.name,mime:file.type,base64})}
 export {ExpertApplication as ExpertApply} from './ExpertOnboarding.jsx'
 
