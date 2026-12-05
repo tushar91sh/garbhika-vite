@@ -20,6 +20,9 @@ function save(data) {
 function clear() {
   setSessionToken(null)
   try {
+    sessionStorage.removeItem('garbhika_expert_onboarding')
+  } catch {}
+  try {
     localStorage.removeItem(USER_KEY)
   } catch {}
 }

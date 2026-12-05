@@ -1,0 +1,44 @@
+.mother-booking-notice {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px 17px;
+  border: 1px solid #e7d7e8;
+  border-radius: 12px;
+  background: #faf1fa;
+  color: #330d3b;
+}
+.mother-booking-notice > .material-symbols-outlined { flex: none; font-size: 21px; }
+.mother-booking-notice > div { flex: 1; min-width: 0; }
+.mother-booking-notice strong { display: block; font-size: 15px; font-weight: 800; }
+.mother-booking-notice p, .care-root .mother-booking-notice p { margin: 4px 0 0; color: #58445c; font-size: 13px; line-height: 1.5; }
+.workspace-content > .mother-booking-notice { margin-bottom: 18px; }
+
+.mother-profile-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #330d3b;
+  border-radius: 9px;
+  background: #330d3b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
+.mother-profile-link:hover { background: #521d5d; color: #fff; }
+.mother-onboarding-choices { display: grid; gap: 12px; }
+.mother-onboarding-choice { display: grid; gap: 5px; padding: 14px; border: 1px solid #e7d7e8; border-radius: 12px; background: #faf4fa; }
+.mother-onboarding-choice p { margin: 0; color: #58445c; font-size: 14px; line-height: 1.5; }
+.mother-onboarding-choice a { justify-self: start; }
+.mother-onboarding-choice .mother-onboarding-secondary { background: #fff; color: #330d3b; }
+.mother-onboarding-choice .mother-onboarding-secondary:hover { background: #f3e7f3; }
+
+@media (max-width: 600px) {
+  .mother-booking-notice { flex-wrap: wrap; align-items: flex-start; padding: 13px; }
+  .mother-booking-notice > .mother-profile-link { flex: 1 0 100%; }
+}

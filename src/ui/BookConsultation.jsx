@@ -1,4 +1,5 @@
 import React from 'react'
+import { CompleteProfileNotice, needsMotherProfile } from '../care/bookingProfile.jsx'
 import { UiTag, UiHead, css, invoke, connectPage } from './runtime.jsx'
 import { adapt, mountBridge, updateBridge, unmountBridge } from './bridge.js'
 import { InlineBookingFields, BridgeStatus } from './extras.jsx'
@@ -52,7 +53,7 @@ class Connected extends Component {
         </section>
 
         <section className="zip-consultation-card" aria-labelledby="zip-consultation-title">
-          {v.sent ? <div className="zip-consultation-success" role="status">
+          {needsMotherProfile(this.props.user) && !v.sent ? <CompleteProfileNotice next="/book-consultation/" headingId="zip-consultation-title"/> : v.sent ? <div className="zip-consultation-success" role="status">
             <span className="material-symbols-outlined">check_circle</span>
             <h2 id="zip-consultation-title">{result?.status === 'confirmed' ? 'Your session is confirmed' : 'Your time request was sent'}</h2>
             <p>{result?.status === 'confirmed' ? 'The appointment is confirmed. You and your expert can see it in your dashboards.' : 'The expert will review your preferred time. You can follow its status in your customer dashboard.'}</p>
@@ -84,7 +85,7 @@ class Connected extends Component {
               <span className="zip-consultation-step">1 <i /> 2 <i /> 3</span>
             </div>
 
-            <div className="zip-consultation-options"><InlineBookingFields logic={this} /></div>
+            <div className="zip-consultation-options"><InlineBookingFields logic={this} slotsAsButtons /></div>
 
             <div className="zip-consultation-divider"><span />Your details<span /></div>
             <div className="zip-consultation-personal">

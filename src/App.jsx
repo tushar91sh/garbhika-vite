@@ -79,6 +79,15 @@ function SessionWatcher() {
     return () => window.removeEventListener('garbhika:session-expired', expired)
   }, [dispatch, navigate])
 
+  // Signing out in another tab removes the stored user; follow it here.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'garbhika_user' && e.newValue === null && user) dispatch(logout())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [dispatch, user])
+
   useEffect(() => {
     if (!user) return
     const refresh = () => {

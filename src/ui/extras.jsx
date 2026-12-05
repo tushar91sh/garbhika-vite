@@ -1,3 +1,4 @@
+import SlotOptions from '../care/SlotOptions.jsx'
 import {ExpertBookingSetup} from '../care/ExpertBookingSetup.jsx'
 import {ApplicationPanel} from '../care/ExpertOnboarding.jsx'
 import {L} from '../i18n/Locale.jsx'
@@ -17,9 +18,9 @@ import {DocumentLink} from '../care/Messages.jsx'
 import {realtime,stopRealtime} from '../care/realtime.js'
 import {action,overlay,loadBridge,downloadBinary} from './bridge.js'
 const rawId=x=>typeof x==='object'?x?._id:x
-export function InlineBookingFields({logic:c}){
+export function InlineBookingFields({logic:c,slotsAsButtons=false,children}){
  const r=useData('/experts',15000),u=c.props.user,member=useData(u&&['mother','user'].includes(u.role)?'/me/membership':null)
- const choice=c.state._choice||{},date=c.state.form.preferredDate,[slots,setSlots]=useState([]),[error,setError]=useState('')
+ const choice=c.state._choice||{},date=c.state.form.preferredDate,[slots,setSlots]=useState([]),[error,setError]=useState(''),[slotLoading,setSlotLoading]=useState(false)
  const items=(r.data?.items||[]).filter(x=>x.bookable),selected=items.find(x=>rawId(x.user)===choice.expertId),services=selected?.services||[],preselected=!!c.state.active
  const credits=member.data?.profile?.credits||0,today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date()),paymentRequired=r.data?.paymentRequired===true
  const set=patch=>c.setState(s=>({_choice:{...s._choice,...patch}}))
@@ -29,11 +30,15 @@ export function InlineBookingFields({logic:c}){
   if(selected?.bookingModes){const mode=choice.mode||'instant';if(!selected.bookingModes[mode])set({mode:selected.bookingModes.instant?'instant':'request',startAt:'',window:''})}
  },[selected?.bookingModes?.instant,selected?.bookingModes?.request,choice.expertId])
  useEffect(()=>{
-  if(!date||!choice.expertId||!choice.serviceId||choice.mode==='request'){setSlots([]);return}
-  let alive=true;setError('')
+  setError('')
+  setSlots([])
+  if(!date||!choice.expertId||!choice.serviceId||choice.mode==='request'){setSlotLoading(false);return}
+  let alive=true
+  setSlotLoading(true)
   get(`/experts/${choice.expertId}/slots?serviceId=${choice.serviceId}&from=${date}&to=${date}`).then(d=>{
    if(!alive)return;setSlots(d.items);if(!d.items.some(slot=>slot.startAt===choice.startAt))set({startAt:''})
   }).catch(e=>alive&&setError(e.message))
+   .finally(()=>{if(alive)setSlotLoading(false)})
   return()=>{alive=false}
  },[date,choice.expertId,choice.serviceId,choice.mode])
  const chooseDate=e=>{const value=e.target.value;c.setState(s=>({form:{...s.form,preferredDate:value},_choice:{...s._choice,startAt:''}}))}
@@ -42,9 +47,10 @@ export function InlineBookingFields({logic:c}){
   <label className="zip-field">Service<select value={choice.serviceId||''} onChange={e=>{const service=services.find(x=>x._id===e.target.value);set({serviceId:e.target.value,serviceTitle:service?.title||'',serviceDurationMin:service?.durationMin||0,servicePriceInr:service?.priceInr||0,startAt:''})}} disabled={!selected}><L as="option" value="">{selected?'Choose a service':'Choose an expert first'}</L>{services.map(x=><L as="option" key={x._id} value={x._id}>{x.title} · {x.durationMin} min · ₹{x.priceInr}</L>)}</select></label>
   <label className="zip-field">Session date (IST)<input type="date" min={today} value={date||''} onChange={chooseDate}/></label>
   <label className="zip-field">Booking type<select value={choice.mode||(selected?.bookingModes?.instant?'instant':'request')} onChange={e=>set({mode:e.target.value,startAt:'',window:''})}>{selected?.bookingModes?.instant&&<L as="option" value="instant">Book an available time</L>}{selected?.bookingModes?.request&&<L as="option" value="request">Request a preferred time</L>}</select></label>
-  {choice.mode==='request'?<label className="zip-field">Preferred time window<select value={choice.window||''} onChange={e=>set({window:e.target.value})}><L as="option" value="">Choose a time window</L><L as="option" value="morning">Morning · 9 AM–12 PM</L><L as="option" value="afternoon">Afternoon · 12 PM–4 PM</L><L as="option" value="evening">Evening · 4 PM–8 PM</L></select></label>:<label className="zip-field">Available time<select value={choice.startAt||''} onChange={e=>set({startAt:e.target.value})} disabled={!date||!choice.serviceId}><L as="option" value="">{date?'Choose an open slot':'Choose a date first'}</L>{slots.map(x=><L as="option" key={x.startAt} value={x.startAt}>{new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(x.startAt))+' IST'}</L>)}</select></label>}
-  {paymentRequired?<label className="zip-field">Payment<select value={choice.paymentKind||'paid'} onChange={e=>set({paymentKind:e.target.value})}><L as="option" value="paid">UPI / card / netbanking</L>{credits>0&&<L as="option" value="credit">Use 1 credit · {credits} left</L>}</select></label>:<L as="p" className="zip-booking-note zip-payment-bypass">Payment is temporarily skipped. Available-slot bookings confirm immediately; no payment is collected.</L>}
-  {date&&choice.serviceId&&choice.mode!=='request'&&!slots.length&&!error&&<L as="p" className="zip-booking-note">No open times on this date. Choose another date or request a time.</L>}
+  {choice.mode==='request'?<label className="zip-field">Preferred time window<select value={choice.window||''} onChange={e=>set({window:e.target.value})}><L as="option" value="">Choose a time window</L><L as="option" value="morning">Morning · 9 AM–12 PM</L><L as="option" value="afternoon">Afternoon · 12 PM–4 PM</L><L as="option" value="evening">Evening · 4 PM–8 PM</L></select></label>:slotsAsButtons?<SlotOptions slots={slots} value={choice.startAt} onSelect={startAt=>set({startAt})} busy={slotLoading} empty={!choice.serviceId?'Choose a service to view available times.':!date?'Choose a date to view available times.':error?'Available times could not be loaded.':'No open times on this date. Choose another date.'}/>:<label className="zip-field">Available time<select value={choice.startAt||''} onChange={e=>set({startAt:e.target.value})} disabled={!date||!choice.serviceId}><L as="option" value="">{date?'Choose an open slot':'Choose a date first'}</L>{slots.map(x=><L as="option" key={x.startAt} value={x.startAt}>{new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(x.startAt))+' IST'}</L>)}</select></label>}
+  {children}
+  {paymentRequired?<label className="zip-field">Payment<select value={choice.paymentKind||'paid'} onChange={e=>set({paymentKind:e.target.value})}><L as="option" value="paid">UPI / card / netbanking</L>{credits>0&&<L as="option" value="credit">Use 1 credit · {credits} left</L>}</select></label>:<L as="p" className="zip-booking-note zip-payment-bypass">{choice.mode==='request'?'No payment is collected. Your expert will review the request.':'No payment is collected for this booking.'}</L>}
+  {!slotsAsButtons&&date&&choice.serviceId&&choice.mode!=='request'&&!slots.length&&!slotLoading&&!error&&<L as="p" className="zip-booking-note">No open times on this date. Choose another date or request a time.</L>}
   {!r.loading&&!items.length&&<L as="p" className="zip-booking-note">No experts are currently accepting bookings. Please check again shortly.</L>}
   {!u&&<L as="p" className="zip-booking-note">You can finish your booking after signing in.</L>}
   <label className="zip-consent"><input type="checkbox" checked={!!c.state.bookingAccepted} onChange={e=>c.setState({bookingAccepted:e.target.checked})}/><span>I accept the <Link to="/terms-of-service">booking terms</Link>, <Link to="/terms-of-service">cancellation policy</Link> and <Link to="/privacy-policy">privacy policy</Link>.</span></label>

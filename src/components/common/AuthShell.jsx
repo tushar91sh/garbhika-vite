@@ -100,15 +100,17 @@ export default function AuthShell({
             <p className="m-0 text-base text-[#4d444c]">{subtitle}</p>
           </div>
           {children}
-          <p className="m-0 text-sm text-[#4d444c]">
-            {switchText}{' '}
-            <Link
-              to={switchTo}
-              className="font-semibold text-[#330d3b] underline hover:text-[#7a4f80]"
-            >
-              {switchLabel}
-            </Link>
-          </p>
+          {switchTo && switchLabel && (
+            <p className="m-0 text-sm text-[#4d444c]">
+              {switchText}{' '}
+              <Link
+                to={switchTo}
+                className="font-semibold text-[#330d3b] underline hover:text-[#7a4f80]"
+              >
+                {switchLabel}
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>

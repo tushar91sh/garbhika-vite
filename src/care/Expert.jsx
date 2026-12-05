@@ -4,57 +4,43 @@ import {RequestSlotPicker,CareTasksEditor,CredentialDocuments} from './AdvancedC
 import { useEffect,useState } from 'react'
 import { get,post } from '../api/client.js'
 import { call } from './api.js'
-import { useData,Status,Card,Field,Select,Toggle,Empty,Badge,Modal,ActionForm,Table,fmt,money } from './ui.jsx'
+import { useData,Status,Card,Field,Select,Toggle,Empty,Badge,Modal,ActionForm,Table,fmt,money,CareIcon,DateCell,CellText,PaymentCell,readableStatus } from './ui.jsx'
 import { Sessions,Notes,VideoRoom } from './Mother.jsx'
-export function ExpertToday({go}){const r=useData('/care/bookings?limit=100');const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());return <Status resource={r}>{d=><div className="care-stack"><div className="care-grid"><Card title="Sessions today"><div className="care-stat">{d.items.filter(b=>b.startAt&&new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date(b.startAt))===today).length}</div></Card><Card title="Open requests"><div className="care-stat">{d.items.filter(b=>['requested','proposed'].includes(b.status)).length}</div><L as="button" onClick={()=>go('requests')}>Review requests</L></Card><Card title="Your schedule"><L as="p">Keep your hours up to date to receive suitable bookings.</L><L as="button" onClick={()=>go('calendar')}>Manage availability</L></Card></div><Sessions expert/></div>}</Status>}
+export function ExpertToday({go}) {
+ const resource=useData('/care/bookings?limit=100')
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'})
+ const today=day.format(new Date())
+ return <Status resource={resource}>{data=><div className="care-stack">
+  <div className="care-metrics">
+   <Card title="Sessions today" className="care-metric" action={<span className="care-session-icon"><CareIcon>event</CareIcon></span>}>
+    <div className="care-stat">{data.items.filter(booking=>booking.startAt&&day.format(new Date(booking.startAt))===today).length}</div>
+   </Card>
+   <Card title="Open requests" className="care-metric" action={<span className="care-session-icon"><CareIcon>inbox</CareIcon></span>}>
+    <div className="care-stat">{data.items.filter(booking=>['requested','proposed'].includes(booking.status)).length}</div>
+    <L as="button" className="care-action-muted" onClick={()=>go('requests')}>Review requests<CareIcon>arrow_forward</CareIcon></L>
+   </Card>
+   <Card title="Your schedule" className="care-metric" action={<span className="care-session-icon"><CareIcon>calendar_month</CareIcon></span>}>
+    <L as="p">Keep your weekly hours up to date.</L>
+    <L as="button" className="care-action-muted" onClick={()=>go('calendar')}>Manage availability<CareIcon>arrow_forward</CareIcon></L>
+   </Card>
+  </div>
+  <Sessions expert/>
+ </div>}</Status>
+}
 export function ExpertRequests(){const r=useData('/care/bookings?limit=100'),[modal,setModal]=useState(null);return <><Status resource={r}>{d=><Card title="Session requests">{d.items.filter(b=>['requested','proposed'].includes(b.status)).map(b=><div className="care-row" key={b._id}><L as="strong">{b.mother?.name} · {b.service?.title}</L><L as="p">{b.request?.date} · {b.request?.window} (IST)</L><L as="p">Expires {fmt(b.request?.expiresAt)} · {b.payment?.kind==='credit'?'Membership credit':money(b.payment?.amount)}</L><Badge>{b.status}</Badge><div className="care-actions"><L as="button" onClick={()=>setModal({kind:'accept',b})}>Accept a time</L><L as="button" onClick={()=>setModal({kind:'propose',b})}>Propose 1–3 times</L><L as="button" onClick={()=>setModal({kind:'decline',b})}>Decline</L></div></div>)}{!d.items.some(b=>['requested','proposed'].includes(b.status))&&<Empty>No open requests.</Empty>}</Card>}</Status>{modal&&<Modal title={modal.kind==='decline'?'Decline request':'Choose available times'} close={()=>setModal(null)}>{modal.kind==='decline'?<ActionForm label="Decline" onSubmit={f=>post(`/bookings/${modal.b._id}/decline`,{reason:f.get('reason')})} onDone={()=>{setModal(null);r.reload()}}><Field label="Reason" name="reason" required minLength={3}/></ActionForm>:<RequestSlotPicker booking={modal.b} action={modal.kind} onDone={()=>{setModal(null);r.reload()}}/>}</Modal>}</>}
 export function ExpertBookings() {
-  const resource = useData('/care/bookings?limit=100')
-  return (
-    <Status resource={resource}>
-      {data => {
-        const bookings = data.items.filter(booking =>
-          ['held', 'requested', 'proposed', 'confirmed', 'in_progress', 'completed'].includes(booking.status)
-        )
-        return (
-          <Card title="Customer bookings">
-            <L as="p" className="care-subtle">
-              Appointments made from the Experts page, customer dashboard, or by an administrator appear here.
-              Open slots are confirmed after payment succeeds.
-            </L>
-            {bookings.length === 0 ? (
-              <Empty>No customer bookings yet.</Empty>
-            ) : (
-              bookings.map(booking => (
-                <div className="care-row expert-booking-row" key={booking._id}>
-                  <div className="care-actions">
-                    <L as="strong">{booking.mother?.name || booking.name}</L>
-                    <Badge>{booking.status === 'held' ? 'payment pending' : booking.status}</Badge>
-                    {booking.createdBy && <Badge>Admin booked</Badge>}
-                  </div>
-                  <L as="p">
-                    {booking.service?.title || 'Consultation'} · {booking.startAt
-                      ? fmt(booking.startAt)
-                      : `${booking.request?.date || ''} · ${booking.request?.window || ''} (IST)`}
-                  </L>
-                  {booking.reason && <L as="p">Reason: {booking.reason}</L>}
-                  <L as="p" className="care-subtle">
-                    {booking.payment?.kind === 'credit' ? 'Membership credit' : money(booking.payment?.amount)}
-                    {' · '}{booking.payment?.status || 'payment pending'}
-                  </L>
-                  {['requested', 'proposed'].includes(booking.status) && (
-                    <L as="button" onClick={() => window.location.assign('/expert/requests')}>
-                      Review time request
-                    </L>
-                  )}
-                </div>
-              ))
-            )}
-          </Card>
-        )
-      }}
-    </Status>
-  )
+ const resource=useData('/care/bookings?limit=100')
+ const visibleStatuses=['held','requested','proposed','confirmed','in_progress','completed']
+ return <Status resource={resource}>{data=><Card title="Customer bookings" className="care-record-card" description="Appointments and time requests across your booking channels.">
+  <Table label="Customer bookings" items={data.items.filter(booking=>visibleStatuses.includes(booking.status))} empty="No customer bookings yet." columns={[
+   ['mother','Customer',booking=><CellText detail={booking.createdBy?<L>Admin booked</L>:null}>{booking.mother?.name||booking.name}</CellText>],
+   ['service','Service',booking=><CellText>{booking.service?.title||'Consultation'}</CellText>],
+   ['startAt','Appointment',booking=>booking.startAt?<DateCell value={booking.startAt}/>:<CellText detail={booking.request?.window?readableStatus(booking.request.window)+' · IST':null}>{booking.request?.date||'Awaiting a time'}</CellText>],
+   ['status','Status',booking=><Badge>{booking.status}</Badge>],
+   ['payment','Payment',booking=><PaymentCell payment={booking.payment}/>],
+   ['reason','Reason'],
+  ]} actions={booking=>['requested','proposed'].includes(booking.status)&&<L as="button" onClick={()=>window.location.assign('/expert/requests')}>Review request</L>}/>
+ </Card>}</Status>
 }
 
 export function ExpertCalendar({ setup = false, onSave } = {}) {
@@ -73,7 +59,7 @@ export function ExpertCalendar({ setup = false, onSave } = {}) {
       {() => form ? (
         <div className="care-stack">
           {!setup && <GoogleCalendar />}
-          <Card title="Weekly availability (IST)">
+          <Card title="Weekly availability" description="Set working hours in India Standard Time (IST)." className="care-availability">
             <ActionForm
               label="Save availability"
               onDone={onSave}
@@ -83,12 +69,12 @@ export function ExpertCalendar({ setup = false, onSave } = {}) {
                 overrides: form.overrides.map(item => ({ ...item })),
               }, 'PUT')}
             >
-              <div className="care-stack">
-                <div className="care-stack">
+              <div className="care-availability-layout">
+                <div className="care-availability-week">
                   {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((day, dow) => {
                     const block = form.weekly.find(item => item.dow === dow)
                     return (
-                      <div key={day} className="care-grid">
+                      <div key={day} className="care-week-row">
                         <Toggle
                           label={day}
                           checked={Boolean(block)}
@@ -116,12 +102,15 @@ export function ExpertCalendar({ setup = false, onSave } = {}) {
                             />
                           </>
                         )}
+                        {!block&&<L className="care-cell-muted">Unavailable</L>}
                       </div>
                     )
                   })}
                 </div>
 
-                <div className="care-grid">
+                <div className="care-availability-settings">
+                <Card title="Booking preferences">
+                <div className="workspace-field-grid">
                   {[
                     ['bufferMin', 'Buffer (minutes)'],
                     ['minNoticeH', 'Minimum notice (hours)'],
@@ -151,6 +140,7 @@ export function ExpertCalendar({ setup = false, onSave } = {}) {
                   onChange={value => change('allowRequests', value)}
                 />
 
+                </Card>
                 <Card title="Time off & day overrides">
                   <Field
                     label="Date"
@@ -206,6 +196,7 @@ export function ExpertCalendar({ setup = false, onSave } = {}) {
                     </div>
                   ))}
                 </Card>
+                </div>
               </div>
             </ActionForm>
           </Card>

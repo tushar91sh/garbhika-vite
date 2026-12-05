@@ -5,7 +5,8 @@ try{localStorage.removeItem(TOKEN_KEY)}catch{}
 export const accessToken=()=>memoryToken
 export function setSessionToken(token){memoryToken=token||null;try{localStorage.removeItem(TOKEN_KEY)}catch{}}
 export class ApiError extends Error{constructor(message,status){super(message);this.status=status}}
-async function refresh(){if(!refreshing)refreshing=fetch(API_URL+'/auth/refresh',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:'{}'}).then(async r=>{const d=await r.json();if(!r.ok)throw new ApiError(d.message||'Session expired.',r.status);setSessionToken(d.token);return d}).finally(()=>{refreshing=null});return refreshing}
+const withRefreshLock=fn=>globalThis.navigator?.locks?.request?globalThis.navigator.locks.request('garbhika-refresh',fn):fn()
+async function refresh(){if(!refreshing)refreshing=withRefreshLock(()=>fetch(API_URL+'/auth/refresh',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:'{}'}).then(async r=>{const d=await r.json();if(!r.ok)throw new ApiError(d.message||'Session expired.',r.status);setSessionToken(d.token);return d})).finally(()=>{refreshing=null});return refreshing}
 export async function api(path,options={}){
  const {body,headers,...rest}=options
  const send=()=>fetch(API_URL+path,{...rest,credentials:'include',headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(memoryToken?{Authorization:'Bearer '+memoryToken}:{}),...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})})

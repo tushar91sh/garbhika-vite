@@ -5,7 +5,8 @@ import AuthShell from '../components/common/AuthShell.jsx'
 import { DcField, PrimaryButton } from '../components/common/DesignKit.jsx'
 import { verifyEmail, bypassEmail } from '../features/auth/authSlice.js'
 import { post } from '../api/client.js'
-import { safeNext } from '../components/routing/Guards.jsx'
+import { isMotherAccount } from '../care/bookingProfile.jsx'
+import { homePathFor, safeNext } from '../components/routing/Guards.jsx'
 const storageKey = 'garbhika_verification'
 export default function VerifyEmail() {
   const location = useLocation(),
@@ -75,10 +76,13 @@ export default function VerifyEmail() {
         navigate('/join-as-expert?verified=1', { replace: true })
         return
       }
-      const destination = data.user.profile?.completed
-        ? next || '/dashboard'
-        : '/onboarding' + (next ? '?next=' + encodeURIComponent(next) : '')
-      navigate(destination, { replace: true })
+      if (isMotherAccount(data.user)) {
+        const query = new URLSearchParams({ verified: '1' })
+        if (next) query.set('next', next)
+        navigate('/onboarding?' + query, { replace: true })
+        return
+      }
+      navigate(next || homePathFor(data.user), { replace: true })
     } catch (e) {
       setError(e.message || 'Verification failed. Please try again.')
     }

@@ -1,0 +1,216 @@
+.care-root {
+  --care-ink: #211426;
+  --care-muted: #675b69;
+  --care-line: #e8e0ea;
+  --care-plum: #481c51;
+  --care-tint: #f7f1f8;
+  --care-surface: #fff;
+}
+.care-icon {font-size:18px;flex:none}
+.care-card-heading {min-width:0;display:grid;gap:5px}
+.care-root .care-card-heading h2, .care-root .care-card-heading p {margin:0}
+.care-root .care-card-heading p {font-size:13px;color:var(--care-muted)}
+.care-root .care-card > header {align-items:center;flex-wrap:wrap}
+.care-card > header > button, .care-record-toolbar > button, .care-session-actions button, .care-metric button {display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.reference-workspace .care-stack {gap:20px}
+.reference-workspace .care-card {border-color:var(--care-line);border-radius:16px;padding:clamp(15px,2vw,22px)}
+.reference-workspace .care-card h2 {font-size:18px;line-height:1.25}
+.reference-workspace .care-card > header {margin-bottom:16px}
+.reference-workspace .care-field > span {font-size:13px;font-weight:650}
+.reference-workspace .care-field input, .reference-workspace .care-field select, .reference-workspace .care-field textarea {min-width:0;border-color:#dfd5e1}
+.reference-workspace .care-field textarea {line-height:1.55}
+.reference-workspace .workspace-content {max-width:1340px}
+.workspace-role-admin .workspace-content {max-width:1480px}
+.reference-workspace .workspace-setup-link {flex:none;min-width:0}
+.reference-workspace .workspace-nav-group {min-width:0}
+.reference-workspace .care-sidebar nav button {min-width:0}
+.care-root .care-empty {display:flex;gap:11px;align-items:center;margin:0;padding:18px;background:#faf7fa;border:1px dashed #e3d8e5;border-radius:10px;color:var(--care-muted)}
+.care-root .care-empty p {margin:0}
+.care-empty .care-icon {color:var(--care-plum)}
+.care-action-muted {color:var(--care-muted)}
+.care-root .care-action-primary {background:#f0e4f2;border-color:#e1cde4;color:#481c51;font-weight:750}
+.care-root .care-action-primary:hover {background:#e8d7eb}
+
+.care-record-toolbar {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.care-filter-group {display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--care-line);border-radius:11px;background:#faf7fa}
+.care-root .care-filter-group button {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:6px 11px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--care-muted);font-size:13px;font-weight:650}
+.care-root .care-filter-group button:hover {background:#f2e9f3;color:var(--care-plum)}
+.care-root .care-filter-group button[aria-selected=true],.care-root .care-filter-group button[aria-pressed=true] {background:#fff;border-color:#e5d7e8;color:var(--care-plum);box-shadow:0 1px 3px #481c5112}
+.care-filter-count {min-width:20px;padding:1px 5px;border-radius:999px;background:#efe5f0;font-size:11px;font-variant-numeric:tabular-nums;text-align:center}
+
+.care-root .care-table-wrap {max-width:100%;overflow:auto;border:1px solid var(--care-line);border-radius:12px}
+.care-root .care-data-table {width:100%;min-width:500px;border-collapse:separate;border-spacing:0;font-size:13px;line-height:1.45;background:var(--care-surface);text-align:start}
+.care-root .care-table-wide {min-width:820px}
+.care-root .care-data-table th,.care-root .care-data-table td {padding:13px 14px;border:0;border-bottom:1px solid #efe9ef;vertical-align:middle;text-align:start}
+.care-root .care-data-table th {white-space:nowrap;color:#57435e;background:#f6eef7;font-weight:800;letter-spacing:.02em}
+.care-root .care-data-table td {color:var(--care-ink);max-width:290px;overflow-wrap:normal}
+.care-root .care-data-table td:last-child {padding-inline-end:14px}
+.care-root .care-data-table tr:last-child td {border-bottom:0}
+.care-root .care-data-table tbody tr:nth-child(even) {background:#fcfafc}
+.care-root .care-data-table tbody tr:hover,.care-root .care-data-table tbody tr:focus-within {background:#faf4fb}
+.care-root .care-data-table .care-cell-numeric {text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.care-data-table :is([data-column=city],[data-column=role],[data-column=status]){width:1%;white-space:nowrap}
+.care-data-table :is([data-column=email],[data-column=reason],[data-column=message],[data-column=resourceId],[data-column=utr]) .care-table-value {overflow-wrap:anywhere}
+.care-data-table :is([data-column=mother],[data-column=expert],[data-column=user],[data-column=name]){min-width:100px}
+.care-data-table :is([data-column=payment],[data-column=reviewedAt]){min-width:120px}
+.care-data-table :is([data-column=createdAt],[data-column=startAt]){width:1%;min-width:94px}
+.care-table-mobile-label {display:none}
+.care-table-value,.care-cell-text,.care-person-cell,.care-review-cell {min-width:0}
+.care-cell-text {display:grid;gap:2px}
+.care-cell-text strong,.care-person-cell .care-text-action {font-weight:800}
+.care-cell-text small,.care-review-cell > small,.care-cell-muted {font-size:12px;color:var(--care-muted)}
+.care-cell-date {font-variant-numeric:tabular-nums;white-space:nowrap}
+.care-review-cell {display:grid;gap:2px;overflow-wrap:anywhere}
+.care-person-cell {display:flex;align-items:center;gap:9px}
+.care-person-avatar,.care-session-icon {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#f0e4f2;color:var(--care-plum);font-size:11px;font-weight:800}
+.care-root .care-person-cell .care-text-action {min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--care-plum);text-align:start}
+.care-root .care-person-cell .care-text-action:hover {text-decoration:underline;background:transparent}
+.care-cell-tags {display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.care-cell-tags li {padding:2px 7px;background:#f2eaf4;border-radius:6px;color:#594461;font-size:11px;line-height:1.55}
+.care-root .care-data-table .care-table-actions {width:1%;min-width:112px;text-align:end}
+.care-table-action-list {display:flex;justify-content:flex-end;align-items:flex-end;gap:6px;flex-wrap:wrap}
+.care-root :is(.care-table-action-list,.care-session-actions) button, .care-row-menu > summary {min-height:34px;padding:6px 10px;border:1px solid #e1d5e3;border-radius:8px;font-size:12px;line-height:1.35;font-weight:750;white-space:nowrap}
+.care-row-menu {min-width:max-content}
+.care-row-menu > summary {list-style:none;cursor:pointer;display:flex;gap:4px;align-items:center;justify-content:center;background:#fff;color:var(--care-plum)}
+.care-row-menu > summary::-webkit-details-marker {display:none}
+.care-row-menu[open] > summary {background:#f3e9f5}
+.care-row-menu[open] > summary .care-icon {transform:rotate(180deg)}
+.care-row-menu > div {display:grid;gap:4px;margin-top:6px;padding:5px;background:#f8f2f8;border:1px solid #eadfec;border-radius:8px}
+.care-root .care-row-menu > div > button {padding:5px 8px;text-align:start;border-color:transparent}
+.care-root .care-badge {display:inline-flex;align-items:center;max-width:100%;width:max-content;min-height:23px;padding:3px 8px;border:1px solid transparent;font-size:11px;line-height:1.25;font-weight:750;white-space:normal}
+.care-root .care-badge-positive {background:#e6f3eb;color:#195838;border-color:#cee5d6}
+.care-root .care-badge-pending {background:#fff3da;color:#714a0a;border-color:#f0dfb6}
+.care-root .care-badge-info {background:#ede8f8;color:#513477;border-color:#e3d9f3}
+.care-root .care-badge-negative {background:#fcebee;color:#8a3041;border-color:#f0d7df}
+.care-root .care-badge-muted {background:#f4eff4;color:#65566a;border-color:#ece4ed}
+
+.care-session-list {display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.care-session-row {display:grid;grid-template-columns:40px minmax(130px,1fr) minmax(95px,.65fr) auto;align-items:center;gap:12px;min-width:0;padding:13px;background:#fff;border:1px solid var(--care-line);border-radius:11px}
+.care-session-row > .care-session-icon {width:40px;height:40px}
+.care-session-detail {display:grid;gap:4px;min-width:0;color:var(--care-muted);font-size:13px;overflow-wrap:anywhere}
+.care-session-detail > div {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.care-session-detail strong {color:var(--care-ink);font-size:14px;font-weight:800}
+.care-session-actions {justify-content:flex-end}
+.care-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.care-metric {display:flex;flex-direction:column;align-items:flex-start}
+.care-metric > header {width:100%;justify-content:space-between;flex-wrap:nowrap}
+.care-root .care-metric > p {margin:0 0 8px}
+.care-metric button {margin-top:auto}
+.care-metric .care-stat {color:var(--care-plum);font-size:34px;font-variant-numeric:tabular-nums}
+.care-availability-layout {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr);gap:16px;align-items:start}
+.care-availability-week,.care-availability-settings {display:grid;gap:9px;min-width:0}
+.care-week-row {display:grid;grid-template-columns:minmax(100px,1fr) repeat(2,minmax(0,1fr));align-items:center;gap:9px;padding:11px;border:1px solid var(--care-line);border-radius:9px}
+.care-week-row .care-toggle {min-width:0;font-weight:750}
+.care-week-row > .care-cell-muted {grid-column:span 2}
+.care-availability-settings .care-card {display:grid;gap:10px;padding:14px;background:#fbf8fb}
+.care-availability-settings .care-card > header {margin-bottom:0}
+.care-availability-settings .care-card > button {justify-self:start}
+.workspace-step-content .care-availability-layout {grid-template-columns:minmax(0,1fr)}
+
+.care-root .care-modal {padding:0;background:#fff;border-radius:18px;max-height:min(880px,calc(100dvh - 32px));isolation:isolate}
+.care-root .care-modal > header {position:sticky;top:0;z-index:2;align-items:center;margin:0;padding:15px 22px;background:#fff;border-bottom:1px solid var(--care-line)}
+.care-root .care-modal > header h2 {margin:0;font-size:20px;line-height:1.25}
+.care-root .care-modal > header button {display:grid;place-items:center;min-width:36px;min-height:36px;padding:0;border-radius:9px}
+.care-modal-body {padding:20px 22px;min-width:0}
+.care-root .care-modal-booking {width:min(100%,760px);max-width:760px;background:#fff}
+.care-modal-booking .care-modal-body {background:#fbf8fb}
+.care-modal .booking-wizard {gap:14px}
+.care-modal .booking-stepper {padding:9px;border-radius:10px}
+.care-modal .booking-wizard > .care-card {padding:16px;border-radius:12px;box-shadow:none}
+.care-modal .booking-wizard .care-empty {text-align:start}
+.care-modal .booking-time-card {display:grid;gap:14px}
+.care-modal .booking-time-card > header {margin-bottom:0}
+.care-modal .booking-wizard .care-field {max-width:none}
+.booking-date-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.booking-slots {display:block;min-width:0;margin:0;padding:10px 12px 12px;border:1px solid #e6dce8;border-radius:10px;background:#fff}
+.booking-slots legend {display:flex;align-items:center;gap:6px;margin:0 0 0 3px;padding:0 5px;color:#38233d;font-size:13px;font-weight:800}
+.booking-slots legend span:last-child {background:#f2e8f3;color:#67456c;font-size:10px;padding:2px 5px;border-radius:4px}
+.booking-slots .care-subtle {margin:6px 0}
+.booking-slot-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(91px,1fr));gap:7px}
+.care-root .booking-slot-grid button,.zip-ui .booking-slot-grid button {display:block;width:100%;min-width:0;min-height:37px;border:1px solid #e2d5e4;border-radius:8px;background:#fff;padding:5px 4px;color:#46274c;font:inherit;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;cursor:pointer}
+:is(.care-root,.zip-ui) .booking-slot-grid button:hover {background:#f5edf6}
+:is(.care-root,.zip-ui) .booking-slot-grid button[aria-pressed=true] {background:#481c51;color:#fff;border-color:#481c51}
+.booking-time-card .booking-terms,.public-expert-form .zip-consent {display:flex;align-items:flex-start;gap:9px;padding:10px;background:#f6eff7;border:1px solid #eee3ef;border-radius:9px;font-size:12px;line-height:1.5}
+.booking-time-card .booking-terms input,.public-expert-form .zip-consent input {margin:2px 0 0;accent-color:#562760}
+.booking-time-card .booking-terms a,.public-expert-form .zip-consent a {text-decoration:underline;text-underline-offset:2px}
+.booking-wizard-actions,.public-booking-footer {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--care-line)}
+.public-booking-footer button {display:inline-flex;gap:7px;align-items:center;justify-content:center}
+.admin-booking-form .care-form {gap:14px}
+.admin-booking-form .care-card {box-shadow:none;background:#f8f1f8;border-radius:11px}
+.care-root.admin-booking-form > .care-subtle {margin:0 0 14px}
+
+.expert-public-booking {min-height:0;background:transparent}
+.expert-public-booking .care-overlay {z-index:210}
+.public-expert-form,.public-booking-details {display:grid;gap:12px}
+.public-booking-expert {display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8dbe9;border-radius:11px;background:#f4ebf5}
+.public-booking-expert img {width:42px;height:42px;object-fit:cover;border-radius:50%;background:#e9d9eb}
+.public-booking-expert > div {display:grid;gap:2px;min-width:0}
+.public-booking-expert small {color:var(--care-muted)}
+.public-booking-details {grid-column:1/-1;padding-top:10px;border-top:1px solid var(--care-line)}
+.public-booking-details .workspace-field-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.public-booking-details textarea {min-height:70px}
+.care-root .public-booking-details h3 {margin:0;font-size:16px}
+.care-field-error {display:inline-block;margin-top:4px;color:#982f48}
+.public-expert-form .zip-booking-options {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr) minmax(0,1fr);gap:12px}
+.booking-slots .care-icon {font-size:16px}
+.public-expert-form .zip-booking-options > :is(.booking-slots,.zip-booking-note,.zip-consent) {grid-column:1/-1}
+.public-expert-form .zip-booking-options > .zip-field:has(select):last-of-type {min-width:0}
+.care-modal .zip-field {display:grid;gap:5px;font-size:13px;font-weight:650;color:#57415b}
+.care-modal .zip-field > :is(input,select,textarea) {width:100%;min-width:0;min-height:41px;padding:8px 10px;border:1px solid #ddd1df;border-radius:8px;background:#fff;color:var(--care-ink);font:inherit;font-weight:500}
+.care-root .public-expert-form .zip-booking-note {margin:0;padding:9px 10px;border-radius:8px;background:#f5edf6;font-size:12px}
+.public-booking-success {display:grid;justify-items:start;gap:8px}
+.zip-consultation-options .booking-slots {grid-column:1/-1}
+
+@media(max-width:1260px) {
+ .care-root .care-data-table th,.care-root .care-data-table td {padding-inline:10px}
+}
+@media(max-width:1050px) {
+ .care-availability-layout {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:880px) {
+ .care-session-row {grid-template-columns:36px minmax(0,1fr) auto}
+ .care-session-row > .care-session-icon {width:36px;height:36px}
+ .care-session-actions {grid-column:2/-1;justify-content:flex-start}
+}
+@media(max-width:690px) {
+ .care-metrics {grid-template-columns:minmax(0,1fr)}
+ .care-metric h2 {font-size:16px}
+ .care-root .care-table-wrap {border:0;overflow:visible}
+ .care-root .care-data-table,.care-root .care-data-table tbody {display:block;min-width:0}
+ .care-root .care-data-table thead {position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
+ .care-root .care-data-table tr {display:block;margin-bottom:9px;border:1px solid var(--care-line);border-radius:10px}
+ .care-root .care-data-table td,.care-root .care-data-table .care-table-actions {display:grid;grid-template-columns:minmax(78px,.8fr) minmax(0,1.2fr);align-items:center;gap:8px;width:auto;min-width:0;max-width:none;padding:8px 10px;text-align:start;white-space:normal}
+ .care-root .care-data-table tr:last-child td:not(:last-child) {border-bottom:1px solid #efe9ef}
+ .care-root .care-data-table td:last-child {border:0}
+ .care-table-mobile-label {display:block;color:#6b566e;font-size:11px;font-weight:800}
+ .care-table-action-list {justify-content:flex-start;align-items:flex-start}
+ .care-cell-date {white-space:normal}
+ .care-root .care-modal {max-height:calc(100dvh - 18px)}
+ .care-root .care-modal > header,.care-modal-body {padding-inline:14px}
+ .care-modal-body {padding-block:14px}
+}
+@media(max-width:460px) {
+ .care-root .care-filter-group button {padding:6px 7px;font-size:12px}
+ .care-session-row {grid-template-columns:32px minmax(0,1fr);gap:8px}
+ .care-session-row > .care-cell-text {grid-column:2}
+ .care-session-row > .care-session-icon {width:32px;height:32px}
+ .care-week-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .care-week-row > :first-child {grid-column:1/-1}
+ .public-expert-form .zip-booking-options,.public-booking-details .workspace-field-grid,.booking-date-options {grid-template-columns:minmax(0,1fr)}
+ .booking-slot-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .booking-wizard-actions,.public-booking-footer {flex-wrap:nowrap}
+ .public-booking-footer .primary {flex:1}
+}
+
+.booking-summary-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.booking-summary-grid > div {min-width:0;padding:10px 12px;background:#faf5fa;border:1px solid #ebe2ec;border-radius:8px}
+.booking-summary-grid dt {color:#6b566e;font-size:12px;font-weight:750}
+.booking-summary-grid dd {margin:3px 0 0;overflow-wrap:anywhere;font-weight:750}
+@media(max-width:420px){.booking-summary-grid{grid-template-columns:minmax(0,1fr)}}
+
+.care-metrics-admin {grid-template-columns:repeat(4,minmax(0,1fr))}
+.care-admin-queue {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.care-root .care-admin-queue button {display:flex;align-items:center;gap:9px;text-align:start;min-width:0;padding:8px 10px}
+.care-admin-queue button strong {margin-inline-start:auto;color:var(--care-plum);font-variant-numeric:tabular-nums}
+@media(max-width:990px){.care-metrics-admin{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.care-admin-queue{grid-template-columns:minmax(0,1fr)}.care-metrics-admin .care-metric .care-stat{font-size:27px}.care-metrics-admin .care-metric h2{font-size:14px}}

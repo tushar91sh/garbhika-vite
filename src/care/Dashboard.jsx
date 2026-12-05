@@ -11,6 +11,7 @@ import { ExpertToday, ExpertRequests, ExpertBookings, ExpertCalendar, ExpertClie
 import { ExpertWorkspace, WorkspaceIcon, getExpertSetup } from './ExpertWorkspace.jsx'
 import Messages from './Messages.jsx'
 import AdminView from './Admin.jsx'
+import { CompleteProfileNotice, needsMotherProfile } from './bookingProfile.jsx'
 import './workspace.css'
 
 const motherTabs = [
@@ -134,7 +135,7 @@ export default function Dashboard() {
   })[view]
 
   return (
-    <div className="care-root care-dashboard reference-workspace">
+    <div className={`care-root care-dashboard reference-workspace workspace-role-${admin?'admin':expert?'expert':'mother'}`}>
       <aside className="care-sidebar">
         <Link className="care-brand" to="/">
           <span className="workspace-brand-mark"><WorkspaceIcon>spa</WorkspaceIcon></span>
@@ -181,6 +182,7 @@ export default function Dashboard() {
           </div>
         </header>
         <main className="workspace-content">
+          {needsMotherProfile(user) && <CompleteProfileNotice showLink={view !== 'profile'}/>}
           {needsCompletion && !setupView && (
             <section className="expert-dashboard-notice" role="status">
               <div><L as="strong">Please complete your expert profile</L><L as="p">Upload the required documents and submit your application for review. You can browse your dashboard while you finish.</L></div>
