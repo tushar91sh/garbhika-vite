@@ -10,7 +10,8 @@ export function useData(path,poll=0) {
  const user=useSelector(s=>s.auth.user),identity=`${user?.id||user?._id||'guest'}:${user?.role||'guest'}`,key=`${identity}:${path||'none'}`
  const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0),[loadedKey,setLoadedKey]=useState('')
  const reload=useCallback(()=>setRevision(x=>x+1),[])
- useEffect(()=>{let live=true;setData(null);setError('');setLoading(!!path);setLoadedKey('');if(!path){setLoading(false);setLoadedKey(key);return ()=>{live=false}}
+ const lastKey=useRef('')
+ useEffect(()=>{let live=true;const fresh=lastKey.current!==key+'|'+path;lastKey.current=key+'|'+path;if(fresh){setData(null);setError('');setLoading(!!path);setLoadedKey('')}if(!path){setLoading(false);setLoadedKey(key);return ()=>{live=false}}
  const load=()=>get(path).then(d=>{if(live){setData(d);setError('')}}).catch(e=>live&&setError(e.message)).finally(()=>{if(live){setLoading(false);setLoadedKey(key)}})
  load();const timer=poll?setInterval(load,poll):null;return ()=>{live=false;if(timer)clearInterval(timer)}
  },[path,key,revision,poll])

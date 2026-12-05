@@ -5,7 +5,7 @@ import {createAsyncThunk,createSlice,configureStore} from '@reduxjs/toolkit'
 
 async function sessionFixture(){
  const raw=await readFile(new URL('../src/features/auth/authSlice.js',import.meta.url),'utf8')
- const source=raw.replace(/^import .*\n/gm,'').replace(/export default slice.reducer/,'').replace(/\bexport /g,'')
+ const source=raw.replace(/^import[\s\S]*?from .*\n/gm,'').replace(/export default slice.reducer/,'').replace(/\bexport /g,'')
  const pending={id:'expert-1',role:'expert',name:'Test Expert',status:'pending'}
  const values=new Map([['garbhika_user',JSON.stringify(pending)]])
  let resolve, reject
@@ -37,7 +37,7 @@ test('temporary refresh failure preserves expert session; 401 revokes it',async(
 })
 test('approval status change reloads protected dashboard data while retaining unsaved state',async()=>{
  const raw=await readFile(new URL('../src/ui/bridge.js',import.meta.url),'utf8')
- const source=raw.replace(/^import .*\n/gm,'').replace(/\bexport /g,'')
+ const source=raw.replace(/^import[\s\S]*?from .*\n/gm,'').replace(/\bexport /g,'')
  const called=[]
  const bridge=new Function('get',source+'\nreturn {updateBridge};')(async path=>{called.push(path);return {items:[]}})
  const before={user:{role:'expert',status:'pending'},location:{pathname:'/expert/profile'}}

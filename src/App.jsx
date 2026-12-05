@@ -70,7 +70,7 @@ function SessionWatcher() {
       dispatch(logout())
       navigate(
         window.location.pathname.startsWith('/admin')
-          ? '/admin/login'
+          ? '/admin-login'
           : '/login',
         { replace: true },
       )
@@ -109,14 +109,14 @@ function RouteLayout({ children }) {
   const { pathname } = useLocation()
   const dashboard =
     /^\/(admin|dashboard|expert)(\/|$)/.test(pathname) &&
-    pathname !== '/admin/login' &&
-    pathname !== '/admin/login/'
+    pathname !== '/admin-login' &&
+    pathname !== '/admin-login/'
   const auth =
     /^\/(login|signup|verify-email|forgot-password|reset-password|onboarding)(\/|$)/.test(
       pathname,
-    ) || /^\/admin\/login\/?$/.test(pathname)
+    ) || /^\/admin-login\/?$/.test(pathname)
   if (dashboard) return <>{children}</>
-  if (/^\/(login|signup)\/?$/.test(pathname)||/^\/admin\/login\/?$/.test(pathname))return <>{children}</>
+  if (/^\/(login|signup)\/?$/.test(pathname)||/^\/admin-login\/?$/.test(pathname))return <>{children}</>
   if (auth)
     return (
       <div className="min-h-screen bg-[#fcf8fd]">
@@ -208,7 +208,7 @@ export default function App() {
           }
         />
         <Route
-          path="/admin/login"
+          path="/admin-login"
           element={
             <GuestOnly>
               <Login admin />

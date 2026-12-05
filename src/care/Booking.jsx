@@ -14,7 +14,7 @@ const windows=[['morning','Morning · 9 AM–12 PM'],['afternoon','Afternoon · 
 export default function BookingWizard({onDone}) {
  const user=useSelector(s=>s.auth.user)
  const bookingBlocked=needsMotherProfile(user)
- const experts=useData(bookingBlocked?null:'/experts'),membership=useData(user&&!bookingBlocked?'/me/membership':null)
+ const experts=useData(bookingBlocked?null:'/experts?limit=100'),membership=useData(user&&!bookingBlocked?'/me/membership':null)
  const [step,setStep]=useState(1),[serviceType,setType]=useState(''),[service,setService]=useState(null),[person,setPerson]=useState(null),[date,setDate]=useState(today()),[slots,setSlots]=useState([]),[start,setStart]=useState(''),[mode,setMode]=useState('instant'),[timeWindow,setTimeWindow]=useState(''),[reason,setReason]=useState(''),[acceptedTerms,setAcceptedTerms]=useState(false),[pay,setPay]=useState('paid'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null)
  const slotRequest=useRef(0)
  const allExperts=experts.data?.items||[]

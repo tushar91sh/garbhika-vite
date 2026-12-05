@@ -36,6 +36,7 @@ export default function Seo() {
     const [title, description] = seo[normalized] || ['Garbhika', 'Pregnancy wellness, education and support from Garbhika.']
     const canonicalUrl = `${siteUrl}${normalized}`
     document.title = title
+    upsertMeta('meta[name="robots"]', { name: 'robots', content: /^\/admin-login/.test(pathname) ? 'noindex,nofollow' : 'index,follow' })
     upsertMeta('meta[name="description"]', { name: 'description', content: description })
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title })
     upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description })

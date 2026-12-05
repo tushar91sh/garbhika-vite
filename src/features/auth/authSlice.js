@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { get, post, setSessionToken } from '../../api/client.js'
+import { stopRealtime } from '../../care/realtime.js'
 const USER_KEY = 'garbhika_user'
 function stored() {
   try {
@@ -19,6 +20,9 @@ function save(data) {
 }
 function clear() {
   setSessionToken(null)
+  try {
+    stopRealtime()
+  } catch {}
   try {
     sessionStorage.removeItem('garbhika_expert_onboarding')
   } catch {}

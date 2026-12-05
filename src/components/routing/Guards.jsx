@@ -55,7 +55,7 @@ export function RequireAdmin({ children }) {
   if (!user)
     return (
       <Navigate
-        to={`/admin/login?next=${encodeURIComponent(location.pathname)}`}
+        to={`/admin-login?next=${encodeURIComponent(location.pathname)}`}
         replace
       />
     )

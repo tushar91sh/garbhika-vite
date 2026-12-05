@@ -110,7 +110,7 @@ export default function Dashboard() {
   async function leave() {
     stopRealtime()
     await dispatch(signOut())
-    navigate(admin ? '/admin/login' : '/login')
+    navigate(admin ? '/admin-login' : '/login')
   }
   function refreshSetup() {
     application.reload()

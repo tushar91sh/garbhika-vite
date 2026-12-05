@@ -54,7 +54,7 @@ export default function DashboardShell({ kind, items, title, children }) {
   async function logout() {
     setBusy(true)
     await dispatch(signOut())
-    navigate(admin ? '/admin/login' : '/login', { replace: true })
+    navigate(admin ? '/admin-login' : '/login', { replace: true })
   }
   const nav = (
     <>
