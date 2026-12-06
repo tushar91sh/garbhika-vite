@@ -58,7 +58,7 @@ export function ExpertCalendar({ setup = false, onSave } = {}) {
     <Status resource={resource}>
       {() => form ? (
         <div className="care-stack">
-          {!setup && <GoogleCalendar />}
+          {!setup && <><GoogleCalendar /><Sessions expert/></>}
           <Card title="Weekly availability" description="Set working hours in India Standard Time (IST)." className="care-availability">
             <ActionForm
               label="Save availability"
@@ -200,7 +200,6 @@ export function ExpertCalendar({ setup = false, onSave } = {}) {
               </div>
             </ActionForm>
           </Card>
-          {!setup && <Sessions expert />}
         </div>
       ) : null}
     </Status>
@@ -317,4 +316,35 @@ export function ExpertProfile() {
 export async function upload(file){if(file.size>10*1024*1024)throw new Error('File must be no larger than 10 MB.');const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});return post('/care/documents',{name:file.name,mime:file.type,base64})}
 export {ExpertApplication as ExpertApply} from './ExpertOnboarding.jsx'
 
-function GoogleCalendar(){const r=useData('/expert/google/status'),[error,setError]=useState('');return <Status resource={r}>{d=><Card title="Google Calendar"><L as="p">{d.connected?'Your primary calendar’s busy events block new session slots.':'Connect your primary Google Calendar to avoid conflicts.'}</L><L as="button" onClick={async()=>{setError('');try{if(d.connected){await post('/expert/google/disconnect',{});r.reload()}else{const data=await get('/expert/google/connect');window.location.assign(data.url)}}catch(e){setError(e.message)}}}>{d.connected?'Disconnect calendar':'Connect Google Calendar'}</L>{error&&<L as="p" role="alert">{error}</L>}</Card>}</Status>}
+function GoogleCalendar() {
+ const resource = useData('/expert/google/status')
+ const [error,setError] = useState('')
+ const [busy,setBusy] = useState(false)
+ async function update(disconnect) {
+  setError('')
+  setBusy(true)
+  try {
+   if (disconnect) {
+    await post('/expert/google/disconnect', {})
+    resource.reload()
+   } else {
+    const data = await get('/expert/google/connect')
+    window.location.assign(data.url)
+   }
+  } catch (error) {
+   setError(error.message)
+  } finally {
+   setBusy(false)
+  }
+ }
+ return <Status resource={resource}>{calendar=><Card title="Google Calendar">
+  <L as="p">{calendar.canCreateMeet
+    ? 'Meet is connected. Confirmed sessions are added to your primary calendar, and Garbhika emails the join link.'
+    : 'Connect your primary Google Calendar and grant event access so Garbhika can create Meet links for booked sessions.'}</L>
+  <div className="care-actions">
+   <L as="button" type="button" disabled={busy} onClick={()=>update(false)}>{calendar.connected?'Reconnect Google Calendar':'Connect Google Calendar'}</L>
+   {calendar.connected&&<L as="button" type="button" disabled={busy} onClick={()=>update(true)}>Disconnect calendar</L>}
+  </div>
+  {error&&<L as="p" role="alert" className="care-error">{error}</L>}
+ </Card>}</Status>
+}

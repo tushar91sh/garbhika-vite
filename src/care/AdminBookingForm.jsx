@@ -8,7 +8,7 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).forma
 
 export default function AdminBookingForm({onDone}){
  const [customerSearch,setCustomerSearch]=useState(''),[customerId,setCustomerId]=useState(''),[expertId,setExpertId]=useState(''),[serviceId,setServiceId]=useState(''),[date,setDate]=useState(today()),[startAt,setStartAt]=useState(''),[slots,setSlots]=useState([]),[slotError,setSlotError]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
- const customers=useData(`/admin/care/customers?q=${encodeURIComponent(customerSearch)}&limit=50`),experts=useData('/experts')
+ const customers=useData(`/admin/care/customers?q=${encodeURIComponent(customerSearch)}&limit=50`),experts=useData('/experts?includeAvailability=false')
  const expertItems=experts.data?.items||[],customerItems=customers.data?.items||[]
  const expert=expertItems.find(x=>String(x.user?._id||x.user)===expertId)
  const service=expert?.services?.find(x=>x._id===serviceId)

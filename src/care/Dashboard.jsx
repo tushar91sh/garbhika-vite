@@ -1,9 +1,9 @@
 import { L, LanguageControl } from '../i18n/Locale.jsx'
 import { stopRealtime } from './realtime.js'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { signOut, fetchMe, syncSession } from '../features/auth/authSlice.js'
+import { signOut, fetchMe } from '../features/auth/authSlice.js'
 import { post, patch } from '../api/client.js'
 import { useData, Status, Card, Modal, ActionForm, Field, Empty, fmt } from './ui.jsx'
 import { MotherHome, Sessions, CarePlan, JournalPage, Membership, MotherProfile, LibraryPage } from './Mother.jsx'
@@ -71,19 +71,6 @@ export default function Dashboard() {
   const profile = useData(expert ? '/expert/profile' : null, 15000)
   const readiness = useData(expert ? '/expert/profile/booking-readiness' : null, 15000)
 
-  useEffect(()=>{
-    if (!expert) return
-    const refresh = () => {
-      if (document.visibilityState === 'visible') dispatch(syncSession()).unwrap().catch(()=>{})
-    }
-    refresh()
-    const interval = setInterval(refresh, 15000)
-    window.addEventListener('focus', refresh)
-    return ()=>{
-      clearInterval(interval)
-      window.removeEventListener('focus', refresh)
-    }
-  },[dispatch, expert])
 
   if (!user) return <Navigate to="/login" replace/>
   const base = admin ? '/admin' : expert ? '/expert' : '/dashboard'

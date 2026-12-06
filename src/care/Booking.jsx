@@ -14,7 +14,7 @@ const windows=[['morning','Morning · 9 AM–12 PM'],['afternoon','Afternoon · 
 export default function BookingWizard({onDone}) {
  const user=useSelector(s=>s.auth.user)
  const bookingBlocked=needsMotherProfile(user)
- const experts=useData(bookingBlocked?null:'/experts?limit=100'),membership=useData(user&&!bookingBlocked?'/me/membership':null)
+ const experts=useData(bookingBlocked?null:'/experts?limit=100&includeAvailability=false'),membership=useData(user&&!bookingBlocked?'/me/membership':null)
  const [step,setStep]=useState(1),[serviceType,setType]=useState(''),[service,setService]=useState(null),[person,setPerson]=useState(null),[date,setDate]=useState(today()),[slots,setSlots]=useState([]),[start,setStart]=useState(''),[mode,setMode]=useState('instant'),[timeWindow,setTimeWindow]=useState(''),[reason,setReason]=useState(''),[acceptedTerms,setAcceptedTerms]=useState(false),[pay,setPay]=useState('paid'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null)
  const slotRequest=useRef(0)
  const allExperts=experts.data?.items||[]
@@ -100,7 +100,7 @@ export default function BookingWizard({onDone}) {
    <L as="button" className="primary" disabled={busy} onClick={confirm}>{busy?'Processing…':mode==='request'?'Send request':!paymentRequired?'Confirm booking':pay==='credit'?'Confirm with credit':'Continue to secure payment'}</L>
   </div>
  </Card>}
- {step===5&&<Card title={result?.mode==='request'?'Request sent':'You’re all set'}><div className="booking-confirmation-mark" aria-hidden="true">✓</div><L as="p">{result?.mode==='request'?'Your time request is in Sessions. The expert can confirm or suggest another time.':result?.status==='confirmed'?'Your appointment is confirmed. You can find it in Sessions.':'The Sessions screen shows the current status of your appointment.'}</L><L as="button" className="primary" onClick={()=>onDone?.()}>View sessions</L></Card>}
+ {step===5&&<Card title={result?.mode==='request'?'Request sent':'You’re all set'}><div className="booking-confirmation-mark" aria-hidden="true">✓</div><L as="p">{result?.mode==='request'?'Your time request is in Sessions. The expert can confirm or suggest another time.':result?.status==='confirmed'?result.meeting?.revision?'Your session is confirmed. Garbhika will email your Meet link when it’s ready. You’ll also find it in Sessions.':'Your appointment is confirmed. You can find it in Sessions.':'The Sessions screen shows the current status of your appointment.'}</L><L as="button" className="primary" onClick={()=>onDone?.()}>View sessions</L></Card>}
  {step===2&&<L as="button" className="booking-back" onClick={()=>{setStep(step-1);setError('')}}>← Back</L>}
  </div>
 }

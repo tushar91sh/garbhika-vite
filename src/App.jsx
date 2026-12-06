@@ -1,8 +1,6 @@
 import {lazy,Suspense} from 'react'
-const CareDashboard=lazy(()=>import('./care/Dashboard.jsx'))
 import UiNav from './ui/Navigation.jsx'
 import UiFooter from './ui/Footer.jsx'
-import { ExpertApply } from './care/Expert.jsx'
 import { useEffect } from 'react'
 import {
   Routes,
@@ -15,8 +13,6 @@ import {
 import { useDispatch, useSelector } from 'react-redux'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-import Layout from './components/layout/Layout.jsx'
-import BookingModal from './components/forms/BookingModal.jsx'
 import Seo from './components/common/Seo.jsx'
 import {
   RequireAdmin,
@@ -25,33 +21,37 @@ import {
 } from './components/routing/Guards.jsx'
 import { fetchMe, syncSession, logout } from './features/auth/authSlice.js'
 
-import VerifyEmail from './pages/VerifyEmail.jsx'
-import Onboarding from './pages/Onboarding.jsx'
 import Home from './pages/Home.jsx'
-import AboutUs from './pages/AboutUs.jsx'
-import Services from './pages/Services.jsx'
-import GarbhSanskar from './pages/services/GarbhSanskar.jsx'
-import PregnancyYoga from './pages/services/PregnancyYoga.jsx'
-import PregnancyNutrition from './pages/services/PregnancyNutrition.jsx'
-import PsychologicalSupport from './pages/services/PsychologicalSupport.jsx'
-import MentalWellness from './pages/services/MentalWellness.jsx'
-import PregnancyGuidance from './pages/services/PregnancyGuidance.jsx'
-import Experts from './pages/Experts.jsx'
-import Journey from './pages/Journey.jsx'
-import Community from './pages/Community.jsx'
-import Resources from './pages/Resources.jsx'
-import SuccessStories from './pages/SuccessStories.jsx'
-import FAQs from './pages/FAQs.jsx'
-import Contact from './pages/Contact.jsx'
-import BookConsultation from './pages/BookConsultation.jsx'
-import Login from './pages/Login.jsx'
-import Signup from './pages/Signup.jsx'
-import ForgotPassword from './pages/ForgotPassword.jsx'
-import ResetPassword from './pages/ResetPassword.jsx'
-import Unsubscribe from './pages/Unsubscribe.jsx'
-import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
-import TermsOfService from './pages/TermsOfService.jsx'
-import NotFound from './pages/NotFound.jsx'
+
+const CareDashboard = lazy(() => import('./care/Dashboard.jsx'))
+const BookingModal = lazy(() => import('./components/forms/BookingModal.jsx'))
+const ExpertApply = lazy(() => import('./care/ExpertOnboarding.jsx').then(module => ({ default: module.ExpertApplication })))
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail.jsx'))
+const Onboarding = lazy(() => import('./pages/Onboarding.jsx'))
+const AboutUs = lazy(() => import('./pages/AboutUs.jsx'))
+const Services = lazy(() => import('./pages/Services.jsx'))
+const GarbhSanskar = lazy(() => import('./pages/services/GarbhSanskar.jsx'))
+const PregnancyYoga = lazy(() => import('./pages/services/PregnancyYoga.jsx'))
+const PregnancyNutrition = lazy(() => import('./pages/services/PregnancyNutrition.jsx'))
+const PsychologicalSupport = lazy(() => import('./pages/services/PsychologicalSupport.jsx'))
+const MentalWellness = lazy(() => import('./pages/services/MentalWellness.jsx'))
+const PregnancyGuidance = lazy(() => import('./pages/services/PregnancyGuidance.jsx'))
+const Experts = lazy(() => import('./pages/Experts.jsx'))
+const Journey = lazy(() => import('./pages/Journey.jsx'))
+const Community = lazy(() => import('./pages/Community.jsx'))
+const Resources = lazy(() => import('./pages/Resources.jsx'))
+const SuccessStories = lazy(() => import('./pages/SuccessStories.jsx'))
+const FAQs = lazy(() => import('./pages/FAQs.jsx'))
+const Contact = lazy(() => import('./pages/Contact.jsx'))
+const BookConsultation = lazy(() => import('./pages/BookConsultation.jsx'))
+const Login = lazy(() => import('./pages/Login.jsx'))
+const Signup = lazy(() => import('./pages/Signup.jsx'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'))
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe.jsx'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy.jsx'))
+const TermsOfService = lazy(() => import('./pages/TermsOfService.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 // Keeps the signed-in user current and signs out when the API reports an expired session.
 function SessionWatcher() {
@@ -145,10 +145,12 @@ function RouteLayout({ children }) {
 }
 export default function App() {
   const sessionUser = useSelector((state) => state.auth.user)
+  const bookingOpen = useSelector((state) => state.booking.isModalOpen)
   return (
     <RouteLayout>
       <Seo />
       <SessionWatcher />
+      <Suspense fallback={<p role="status" className="px-6 py-24 text-center">Loading…</p>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about-us/" element={<AboutUs />} />
@@ -273,7 +275,8 @@ export default function App() {
         <Route path="/terms-of-service" element={<TermsOfService />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <BookingModal />
+      </Suspense>
+      {bookingOpen && <Suspense fallback={null}><BookingModal /></Suspense>}
       <ToastContainer position="bottom-right" autoClose={4000} newestOnTop />
     </RouteLayout>
   )

@@ -15,7 +15,7 @@ export function MotherHome({go}) {
 }
 export function Sessions({expert=false}) {
  const bookingBlocked=useSelector(state=>needsMotherProfile(state.auth.user))
- const r=useData('/care/bookings?limit=100'),[modal,setModal]=useState(null),[filter,setFilter]=useState('upcoming'),[error,setError]=useState('')
+ const r=useData('/care/bookings?limit=100',15000),[modal,setModal]=useState(null),[filter,setFilter]=useState('upcoming'),[error,setError]=useState('')
  const close=()=>setModal(null),finished=()=>{setModal(null);r.reload()}
  async function resume(b){setError('');try{const config=await get('/care/config');await checkout({booking:b,keyId:config.keyId,mock:config.mockPayments});r.reload()}catch(e){setError(e.message)}}
  const filters=[['upcoming','Upcoming'],['requests','Requests'],['past','Past'],['all','All sessions']]
@@ -36,17 +36,29 @@ export function Sessions({expert=false}) {
        {b.startAt||b.preferredDate
         ?<DateCell value={b.startAt||b.preferredDate}/>
         :<CellText detail={b.request?.window?readableStatus(b.request.window)+' · IST':null}>{b.request?.date||'Awaiting a time'}</CellText>}
-       <div className="care-actions care-session-actions">{['confirmed','in_progress'].includes(b.status)&&<L as="button" className="care-action-primary" onClick={()=>setModal({kind:'video',booking:b})}><CareIcon>videocam</CareIcon>Join session</L>}{b.status==='held'&&b.payment?.kind==='paid'&&!b.payment.captured&&<L as="button" onClick={()=>resume(b)}>Complete payment</L>}{['confirmed','held','requested','proposed'].includes(b.status)&&<L as="button" className="care-action-muted" onClick={()=>setModal({kind:'cancel',booking:b})}>Cancel</L>}{!expert&&b.status==='confirmed'&&!b.rescheduled&&<L as="button" onClick={()=>setModal({kind:'reschedule',booking:b})}>Reschedule</L>}{!expert&&b.status==='proposed'&&b.proposals?.map(p=><L as="button" key={p} onClick={()=>setModal({kind:'choose',booking:b,startAt:p})}>Choose {fmt(p)}</L>)}{b.status==='completed'&&<><L as="button" onClick={()=>setModal({kind:'notes',booking:b})}>Session notes</L>{!expert&&<L as="button" onClick={()=>setModal({kind:'review',booking:b})}>Rate session</L>}</>}
+       <div className="care-actions care-session-actions">
+        {['confirmed','in_progress'].includes(b.status)&&(
+          b.meeting?.revision
+            ? +new Date(b.endAt) <= Date.now()
+              ? expert&&b.meeting.state==='ready'&&<L as="button" type="button" className="care-action-primary" onClick={()=>setModal({kind:'completeMeet',booking:b})}>Mark session complete</L>
+              : b.meeting.url
+                ? <L as="a" className="care-action-primary" href={b.meeting.url} target="_blank" rel="noopener noreferrer"><CareIcon>videocam</CareIcon>Join Google Meet</L>
+                : <L as="span" className="care-subtle">Google Meet link pending</L>
+            : <L as="button" className="care-action-primary" onClick={()=>setModal({kind:'video',booking:b})}><CareIcon>videocam</CareIcon>Join session</L>
+        )}{b.status==='held'&&b.payment?.kind==='paid'&&!b.payment.captured&&<L as="button" onClick={()=>resume(b)}>Complete payment</L>}{['confirmed','held','requested','proposed'].includes(b.status)&&<L as="button" className="care-action-muted" onClick={()=>setModal({kind:'cancel',booking:b})}>Cancel</L>}{!expert&&b.status==='confirmed'&&!b.rescheduled&&<L as="button" onClick={()=>setModal({kind:'reschedule',booking:b})}>Reschedule</L>}{!expert&&b.status==='proposed'&&b.proposals?.map(p=><L as="button" key={p} onClick={()=>setModal({kind:'choose',booking:b,startAt:p})}>Choose {fmt(p)}</L>)}{b.status==='completed'&&<><L as="button" onClick={()=>setModal({kind:'notes',booking:b})}>Session notes</L>{!expert&&<L as="button" onClick={()=>setModal({kind:'review',booking:b})}>Rate session</L>}</>}
       </div>
      </li>)}</ul>:<Empty>No sessions in this view.</Empty>}
     </Card>
   }}</Status>
- {modal&&<Modal title={{book:'Book a session',cancel:'Cancel your session',reschedule:'Reschedule once',choose:'Confirm proposed time',video:'Private consultation',notes:'Session notes',review:'How was your session?'}[modal.kind]} close={close} wide={modal.kind==='video'} booking={modal.kind==='book'}>
+ {modal&&<Modal title={{book:'Book a session',cancel:'Cancel your session',reschedule:'Reschedule once',choose:'Confirm proposed time',video:'Private consultation',completeMeet:'Complete your session',notes:'Session notes',review:'How was your session?'}[modal.kind]} close={close} wide={modal.kind==='video'} booking={modal.kind==='book'}>
  {modal.kind==='book'&&<BookingWizard onDone={finished}/>}
  {modal.kind==='cancel'&&<ActionForm label="Confirm cancellation" onSubmit={f=>post(`/bookings/${modal.booking._id}/cancel`,{reason:f.get('reason')})} onDone={finished}><L as="p">12 hours or more before: full refund. From 5 to under 12 hours: 25% refund. Under 5 hours: no refund. Admin cancellations receive a full refund.</L><Field label="Reason" name="reason" required minLength={3}/></ActionForm>}
  {modal.kind==='choose'&&<ActionForm label="Choose this time" onSubmit={()=>post(`/bookings/${modal.booking._id}/choose`,{startAt:modal.startAt})} onDone={finished}><L as="p">{fmt(modal.startAt)}</L></ActionForm>}
  {modal.kind==='reschedule'&&<Reschedule booking={modal.booking} onDone={finished}/>}
  {modal.kind==='video'&&<VideoRoom booking={modal.booking}/>}
+ {modal.kind==='completeMeet'&&<ActionForm label="Mark session complete" onSubmit={()=>post(`/bookings/${modal.booking._id}/complete-meet`,{})} onDone={finished}>
+  <L as="p">Confirm that you and the mother attended the consultation.</L>
+ </ActionForm>}
  {modal.kind==='notes'&&<Notes motherId={modal.booking.mother?._id||modal.booking.mother||modal.booking.user}/>}
  {modal.kind==='review'&&<ActionForm label="Submit review" onSubmit={f=>post(`/bookings/${modal.booking._id}/review`,{stars:Number(f.get('stars')),text:f.get('text')})} onDone={finished}><Field label="Stars"><select name="stars">{[5,4,3,2,1].map(s=><L as="option" key={s}>{s}</L>)}</select></Field><Field label="Your experience (optional)"><textarea name="text" maxLength={2000}/></Field></ActionForm>}
  </Modal>}</div>

@@ -91,6 +91,11 @@
 .care-session-detail > div {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .care-session-detail strong {color:var(--care-ink);font-size:14px;font-weight:800}
 .care-session-actions {justify-content:flex-end}
+.care-session-actions a {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;padding:7px 11px;border:1px solid;border-radius:9px;
+  font-size:13px;text-decoration:none;
+}
 .care-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .care-metric {display:flex;flex-direction:column;align-items:flex-start}
 .care-metric > header {width:100%;justify-content:space-between;flex-wrap:nowrap}

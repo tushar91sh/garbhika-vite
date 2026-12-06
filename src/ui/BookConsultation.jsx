@@ -57,6 +57,7 @@ class Connected extends Component {
             <span className="material-symbols-outlined">check_circle</span>
             <h2 id="zip-consultation-title">{result?.status === 'confirmed' ? 'Your session is confirmed' : 'Your time request was sent'}</h2>
             <p>{result?.status === 'confirmed' ? 'The appointment is confirmed. You and your expert can see it in your dashboards.' : 'The expert will review your preferred time. You can follow its status in your customer dashboard.'}</p>
+            {result?.status === 'confirmed' && result.meeting?.revision && <p>Garbhika will email your Google Meet link when it’s ready.</p>}
             {result?._id && <small>Booking reference: {result._id}</small>}
             <button type="button" className="zip-consultation-submit" onClick={event => invoke(this, v.reset, event)}>Book another session</button>
           </div> : v.reviewing ? <div className="zip-consultation-review">

@@ -17,6 +17,7 @@ export default function ExpertBookingDialog({logic,view}) {
    {needsMotherProfile(logic.props.user)&&!sent?<CompleteProfileNotice next="/experts/"/>:sent?<div className="public-booking-success" role="status">
     <span className="booking-confirmation-mark"><CareIcon>check</CareIcon></span>
     <L as="p">{requested?'Your expert will review the requested time. Follow its status in Sessions.':bookingMessage||'Check Sessions for your appointment status.'}</L>
+    {result?.status==='confirmed'&&result.meeting?.revision&&<L as="p">Garbhika will email your Google Meet link when it’s ready.</L>}
     <L as="button" type="button" className="primary" onClick={close}>Done</L>
    </div>:<form className="public-expert-form" noValidate onSubmit={event=>invoke(logic,view.submit,event)}>
     <div className="public-booking-expert">
