@@ -13,7 +13,7 @@ export function MotherHome({go}) {
  const bookingBlocked=useSelector(state=>needsMotherProfile(state.auth.user))
  return <Status resource={r}>{d=><div className="care-stack"><div className="care-grid"><Card title={d.pregnancy.stage==='postpartum'?'Your postpartum journey':'Your pregnancy journey'}><div className="care-stat">{d.pregnancy.week===null?'Welcome':`Week ${d.pregnancy.week}`}</div>{d.pregnancy.trimester&&<L as="p">Trimester {d.pregnancy.trimester} · {d.pregnancy.daysToGo} days to go</L>}<div className="care-progress"><span style={{width:(d.pregnancy.progress||0)+'%'}}/></div><L as="button" onClick={()=>go('profile')}>Update your journey</L></Card><Card title="Your support circle"><L as="p">{d.coach?`Your coach: ${d.coach.name}`:'Your coach will be assigned when a verified coach becomes available.'}</L><L as="p">{d.profile.credits} membership credits available</L><L as="button" onClick={()=>go('sessions')}>{bookingBlocked?'View sessions':'Book a session'}</L></Card></div><Card title="Next sessions">{d.bookings.filter(b=>['confirmed','in_progress'].includes(b.status)).slice(0,3).map(b=><div className="care-row" key={b._id}><L as="strong">{b.service?.title||'Consultation'}</L><L as="p">{fmt(b.startAt)} · {b.expertName}</L><L as="button" onClick={()=>go('sessions')}>Open session</L></div>)}{!d.bookings.length&&<Empty>Your first session can start with a welcome consultation.</Empty>}</Card><Card title="Today’s care plan">{d.tasks.slice(0,4).map(t=><Toggle key={t._id} label={`${t.title} · ${t.category}`} checked={d.checks.some(c=>c.task===t._id)} onChange={async completed=>{await post(`/tasks/${t._id}/check`,{completed});r.reload()}}/>)}{!d.tasks.length&&<Empty>Your experts can add tasks after your first session.</Empty>}</Card>{d.latestNote&&<Card title="Latest expert note"><L as="p">{d.latestNote.summary}</L>{d.latestNote.recommendations.map((s,i)=><L as="p" key={i}>• {s}</L>)}</Card>}<Card title="How are you feeling today?"><L as="p">Keep track of your mood and symptoms in your private journal.</L><L as="button" onClick={()=>go('journal')}>Daily check-in</L></Card></div>}</Status>
 }
-export function Sessions({expert=false}) {
+export function Sessions({expert=false,readOnly=false}) {
  const bookingBlocked=useSelector(state=>needsMotherProfile(state.auth.user))
  const r=useData('/care/bookings?limit=100',15000),[modal,setModal]=useState(null),[filter,setFilter]=useState('upcoming'),[error,setError]=useState('')
  const close=()=>setModal(null),finished=()=>{setModal(null);r.reload()}
@@ -36,7 +36,7 @@ export function Sessions({expert=false}) {
        {b.startAt||b.preferredDate
         ?<DateCell value={b.startAt||b.preferredDate}/>
         :<CellText detail={b.request?.window?readableStatus(b.request.window)+' · IST':null}>{b.request?.date||'Awaiting a time'}</CellText>}
-       <div className="care-actions care-session-actions">
+       {!readOnly&&<div className="care-actions care-session-actions">
         {['confirmed','in_progress'].includes(b.status)&&(
           b.meeting?.revision
             ? +new Date(b.endAt) <= Date.now()
@@ -46,11 +46,11 @@ export function Sessions({expert=false}) {
                 : <L as="span" className="care-subtle">Google Meet link pending</L>
             : <L as="button" className="care-action-primary" onClick={()=>setModal({kind:'video',booking:b})}><CareIcon>videocam</CareIcon>Join session</L>
         )}{b.status==='held'&&b.payment?.kind==='paid'&&!b.payment.captured&&<L as="button" onClick={()=>resume(b)}>Complete payment</L>}{['confirmed','held','requested','proposed'].includes(b.status)&&<L as="button" className="care-action-muted" onClick={()=>setModal({kind:'cancel',booking:b})}>Cancel</L>}{!expert&&b.status==='confirmed'&&!b.rescheduled&&<L as="button" onClick={()=>setModal({kind:'reschedule',booking:b})}>Reschedule</L>}{!expert&&b.status==='proposed'&&b.proposals?.map(p=><L as="button" key={p} onClick={()=>setModal({kind:'choose',booking:b,startAt:p})}>Choose {fmt(p)}</L>)}{b.status==='completed'&&<><L as="button" onClick={()=>setModal({kind:'notes',booking:b})}>Session notes</L>{!expert&&<L as="button" onClick={()=>setModal({kind:'review',booking:b})}>Rate session</L>}</>}
-      </div>
+      </div>}
      </li>)}</ul>:<Empty>No sessions in this view.</Empty>}
     </Card>
   }}</Status>
- {modal&&<Modal title={{book:'Book a session',cancel:'Cancel your session',reschedule:'Reschedule once',choose:'Confirm proposed time',video:'Private consultation',completeMeet:'Complete your session',notes:'Session notes',review:'How was your session?'}[modal.kind]} close={close} wide={modal.kind==='video'} booking={modal.kind==='book'}>
+ {!readOnly&&modal&&<Modal title={{book:'Book a session',cancel:'Cancel your session',reschedule:'Reschedule once',choose:'Confirm proposed time',video:'Private consultation',completeMeet:'Complete your session',notes:'Session notes',review:'How was your session?'}[modal.kind]} close={close} wide={modal.kind==='video'} booking={modal.kind==='book'}>
  {modal.kind==='book'&&<BookingWizard onDone={finished}/>}
  {modal.kind==='cancel'&&<ActionForm label="Confirm cancellation" onSubmit={f=>post(`/bookings/${modal.booking._id}/cancel`,{reason:f.get('reason')})} onDone={finished}><L as="p">12 hours or more before: full refund. From 5 to under 12 hours: 25% refund. Under 5 hours: no refund. Admin cancellations receive a full refund.</L><Field label="Reason" name="reason" required minLength={3}/></ActionForm>}
  {modal.kind==='choose'&&<ActionForm label="Choose this time" onSubmit={()=>post(`/bookings/${modal.booking._id}/choose`,{startAt:modal.startAt})} onDone={finished}><L as="p">{fmt(modal.startAt)}</L></ActionForm>}

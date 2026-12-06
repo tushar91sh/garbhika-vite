@@ -103,8 +103,8 @@ export function ExpertWorkspace({ user, profileResource, application, setup, ini
   const firstName = (user.name || '').trim().replace(/^Dr\.?\s+/i, 'Dr. ').match(/^(?:Dr\. )?\S+/)?.[0]
   const welcome = firstName ? `Welcome, ${firstName}. Let's get you verified.` : "Welcome. Let's get you verified."
   const message = {
-    draft: [`Step ${Math.min(count + 1, steps.length)} of ${steps.length}`, welcome, 'Submit your documents to start the review. You can set up your public profile and weekly hours while the Garbhika team reviews your application.'],
-    pending: ['Under review', 'Your application is with our team.', 'You can check your status here and continue setting up your public profile and weekly hours.'],
+    draft: [`Step ${Math.min(count + 1, steps.length)} of ${steps.length}`, welcome, 'Submit your documents to start the review. You can set up your public profile while the Garbhika team reviews your application.'],
+    pending: ['Under review', 'Your application is with our team.', 'You can check your status here and continue setting up your public profile.'],
     more_info: ['Action needed', 'Your application needs an update.', 'Review the feedback, update the requested information and resubmit your application.'],
     rejected: ['Application declined', 'Your application was reviewed.', 'Check the feedback from the verification team before resubmitting.'],
     approved: ['Approved', listed ? 'You’re live on Garbhika.' : 'You’re verified on Garbhika.', listed ? 'Mothers can find your profile and book available times.' : 'Add your services and availability, then turn on Accepting bookings to appear in the expert directory.'],
@@ -148,7 +148,7 @@ export function ExpertWorkspace({ user, profileResource, application, setup, ini
                     step[0] === 'profile' ? <ExpertProfileEditor profile={profile} onSave={onUpdate} compact={!editFullProfile && status !== 'approved'}/>
                     : step[0] === 'services' ? <ExpertServiceEditor profile={profile} services={services} onSave={onUpdate}/>
                     : step[0] === 'documents' ? <ApplicationPanel resource={application} onUpdate={onUpdate}/>
-                    : step[0] === 'availability' ? <ExpertCalendar setup onSave={onUpdate}/>
+                    : step[0] === 'availability' ? <ExpertCalendar setup onSave={onUpdate} readOnly={status !== 'approved'}/>
                     : <div>
                         <L as="p">{setup.complete.call ? 'The verification team has recorded your clinical interview.' : 'If the verification team needs an intro call, they’ll confirm the time with you directly.'}</L>
                         {!setup.complete.call && <L as="a" className="workspace-inline-link" href="mailto:experts@garbhika.com?subject=Garbhika%20expert%20intro%20call">Email the team about an intro call</L>}

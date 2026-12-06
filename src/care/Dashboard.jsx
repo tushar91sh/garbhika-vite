@@ -41,7 +41,7 @@ function WorkspaceNav({ tabs, view, go, pending = false, className }) {
       {tabs.map(([key, label, icon]) => (
         <button key={key} type="button" className={view === key ? 'active' : ''} aria-current={view === key ? 'page' : undefined} onClick={()=>go(key)}>
           <WorkspaceIcon>{icon}</WorkspaceIcon><L>{label}</L>
-          {pending && <WorkspaceIcon className="workspace-lock">lock</WorkspaceIcon>}
+          {pending && <WorkspaceIcon className="workspace-lock">visibility</WorkspaceIcon>}
         </button>
       ))}
     </nav>
@@ -83,6 +83,7 @@ export default function Dashboard() {
   const view = tabs.some(([key])=>key === requested) ? requested : expert ? approved ? 'today' : 'verification' : tabs[0][0]
   const title = tabs.find(([key])=>key === view)?.[1]
   const setupView = expert && ['verification','profile'].includes(view)
+  const readOnly = expert && !approved && expertWorkTabs.some(([key])=>key===view)
   const needsCompletion = expert && ['draft','more_info','rejected'].includes(setup.status)
   const workspaceLabel = admin ? 'Admin workspace' : expert ? 'Expert workspace' : 'Mother workspace'
   const date = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })
@@ -113,8 +114,8 @@ export default function Dashboard() {
       initialStep={location.hash === '#documents' ? 'documents' : 'profile'} editFullProfile={view === 'profile'} onUpdate={refreshSetup}/>
   )
   else if (expert) content = ({
-    today: <ExpertToday go={go}/>, requests: <ExpertRequests/>, bookings: <ExpertBookings/>, calendar: <ExpertCalendar onSave={readiness.reload}/>,
-    clients: <ExpertClients/>, messages: <Messages/>, groups: <ExpertGroups/>, earnings: <ExpertEarnings/>, reviews: <ExpertReviews/>,
+    today: <ExpertToday go={go} readOnly={readOnly}/>, requests: <ExpertRequests readOnly={readOnly}/>, bookings: <ExpertBookings readOnly={readOnly}/>, calendar: <ExpertCalendar onSave={readiness.reload} readOnly={readOnly}/>,
+    clients: <ExpertClients readOnly={readOnly}/>, messages: <Messages readOnly={readOnly}/>, groups: <ExpertGroups readOnly={readOnly}/>, earnings: <ExpertEarnings/>, reviews: <ExpertReviews readOnly={readOnly}/>,
   })[view]
   else content = ({
     home: <MotherHome go={go}/>, sessions: <Sessions/>, plan: <CarePlan/>, messages: <Messages/>, journal: <JournalPage/>,
@@ -136,7 +137,7 @@ export default function Dashboard() {
               <WorkspaceNav tabs={expertSetupTabs} view={view} go={go}/>
             </div>
             <div className="workspace-nav-group">
-              <L className="workspace-nav-label">{approved ? 'Workspace' : 'Unlocks after approval'}</L>
+              <L className="workspace-nav-label">{approved ? 'Workspace' : 'Workspace · read only'}</L>
               <WorkspaceNav tabs={expertWorkTabs} view={view} go={go} pending={!approved}/>
             </div>
           </>
@@ -170,7 +171,14 @@ export default function Dashboard() {
         </header>
         <main className="workspace-content">
           {needsMotherProfile(user) && <CompleteProfileNotice showLink={view !== 'profile'}/>}
-          {needsCompletion && !setupView && (
+          {readOnly && (
+            <section className="workspace-readonly-notice" aria-label="Read-only access">
+              <WorkspaceIcon>visibility</WorkspaceIcon>
+              <div><L as="strong">Read-only workspace</L><L as="p">You can view your details. Editing opens after approval.</L></div>
+              <L as="button" type="button" onClick={()=>go('verification')}>View application</L>
+            </section>
+          )}
+          {needsCompletion && !setupView && !readOnly && (
             <section className="expert-dashboard-notice" role="status">
               <div><L as="strong">Please complete your expert profile</L><L as="p">Upload the required documents and submit your application for review. You can browse your dashboard while you finish.</L></div>
               <L as="button" type="button" onClick={()=>go('verification', '#documents')}>Complete profile</L>
@@ -186,7 +194,11 @@ export default function Dashboard() {
       </div>
       {more && <Modal title="Your workspace" close={()=>setMore(false)}>
         <div className="care-stack">
-          <WorkspaceNav className="workspace-menu-list" tabs={tabs} view={view} go={go}/>
+          {expert && !approved ? <>
+            <WorkspaceNav className="workspace-menu-list" tabs={expertSetupTabs} view={view} go={go}/>
+            <L as="small" className="workspace-readonly-menu-label">Read-only workspace</L>
+            <WorkspaceNav className="workspace-menu-list" tabs={expertWorkTabs} view={view} go={go} pending/>
+          </> : <WorkspaceNav className="workspace-menu-list" tabs={tabs} view={view} go={go}/>}
           <LanguageControl/>
           <Link to="/"><L>Back to website</L></Link>
           <L as="button" type="button" onClick={leave}>Sign out</L>
