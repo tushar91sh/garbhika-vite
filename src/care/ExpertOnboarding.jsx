@@ -4,6 +4,7 @@ import {Link,useLocation,useNavigate} from 'react-router-dom'
 import {post} from '../api/client.js'
 import {Card,Field,Status,useData} from './ui.jsx'
 import {CredentialDocuments} from './AdvancedCare.jsx'
+import {DOCUMENT_IMAGE_ACCEPT,uploadVerificationImage,documentImageError} from './documentImages.js'
 import './expert-docs.css'
 
 const labels={identity:'Identity document (Aadhaar / PAN)',degree:'Degree certificate',registration:'Professional registration',insurance:'Professional insurance'}
@@ -38,7 +39,7 @@ export function ExpertApplication(){
  }
  return <div className="care-root care-public expert-application-page"><Card title="Become a Garbhika expert" action={<span className="care-badge">Expert application</span>}>
   <div className="expert-onboarding-intro"><p className="expert-onboarding-lead">Join a trusted network supporting women through pregnancy and postpartum care.</p><div className="expert-onboarding-steps" aria-label="Application steps"><span className="active"><b>1</b> Your details</span><i aria-hidden="true"></i><span><b>2</b> Documents</span><i aria-hidden="true"></i><span><b>3</b> Review</span></div></div>
-  <div className="expert-onboarding-note"><span aria-hidden="true">ⓘ</span><p>All applicants upload identity proof and a relevant degree certificate. Each service you select has its own qualification document. Accepted files: PDF, JPG or PNG, up to 10 MB each.</p></div>
+  <div className="expert-onboarding-note"><span aria-hidden="true">ⓘ</span><p>All applicants upload identity proof and a relevant degree certificate. Each service you select has its own qualification document. Upload a clear JPG or PNG photo of each document, up to 10 MB.</p></div>
   <p className="expert-onboarding-explainer">Your details create a private draft account. You will not appear to customers unless your application is approved and your profile, services and availability are ready.</p>
   {user?(user.role==='expert'?(verifiedChoice?<section className="expert-next-step" aria-labelledby="expert-next-step-title"><p className="care-badge">Email verified</p><h3 id="expert-next-step-title">Choose your next step</h3><p>Your account and professional details are saved. Open your dashboard now, or continue to upload the documents required for your application.</p><div className="expert-next-step-actions"><button type="button" className="primary" onClick={()=>navigate('/expert/today')}>Go to dashboard</button><button type="button" onClick={()=>navigate('/expert/verification#documents')}>Complete profile &amp; submit</button></div></section>:<><p>Your account details are saved. Complete the document and submission steps below. <Link to="/expert/verification#documents">Open expert profile</Link></p><ApplicationPanel/></>):<p>You are signed in with a {user.role} account. Sign out before creating a separate expert account.</p>):saved?<div role="status"><p>Your details are saved. Verify the email code to choose your next step.</p></div>:<form className="care-form" onSubmit={save}>
    <div className="expert-form-section"><h3>Professional details</h3><p>Tell us about your qualifications and the care you provide.</p><div className="care-grid expert-application-grid"><Field label="Full name" name="name" required minLength={2}/><Field label="Email" name="email" type="email" required/><Field label="Password" name="password" type="password" required minLength={8} autoComplete="new-password"/><Field label="Professional role / headline" name="headline" required/><Field label="Registration body and number" name="registration" required minLength={3}/><Field label="Years of experience" name="yearsExp" type="number" min={0} step={1} required/><Field label="City" name="city" required/><Field label="Languages (comma separated)" name="languages" required/></div>
@@ -52,17 +53,12 @@ export function ExpertApplication(){
  </Card></div>
 }
 
-const ACCEPT=['application/pdf','image/jpeg','image/png']
-const MAX_BYTES=10*1024*1024
 const needsExpiry=k=>['registration','insurance'].includes(k)
 const todayIST=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const fileSize=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'
 const statusText={missing:'Required',pending:'Uploaded',draft:'Uploaded',approved:'Verified',rejected:'Needs changes',expired:'Expired'}
-const checkFile=f=>!ACCEPT.includes(f.type)||f.size<1||f.size>MAX_BYTES?'Choose a PDF, JPG or PNG up to 10 MB.':''
-const readBase64=file=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(new Error('Could not read the file.'));r.readAsDataURL(file)})
 async function uploadDocument(kind,file,expiresOn,serviceType){
- const base64=await readBase64(file)
- const uploaded=await post('/care/documents',{name:file.name,mime:file.type,base64})
+ const uploaded=await uploadVerificationImage(file)
  await post('/expert/profile/credentials',{documentId:uploaded.document._id,kind,expiresOn:expiresOn||null,...(serviceType?{serviceType}:{})})
 }
 
@@ -97,10 +93,10 @@ function DocRow({item,index,file,date,phase,error,locked,saved,onFile,onDate}){
   <label className={'docs-drop'+(drag?' dragging':'')+(file?' has-file':'')+(locked?' locked':'')}
    onDragOver={e=>{e.preventDefault();if(!locked)setDrag(true)}} onDragLeave={()=>setDrag(false)}
    onDrop={e=>{e.preventDefault();setDrag(false);if(!locked)pick(e.dataTransfer.files?.[0])}}>
-   <input ref={input} type="file" accept={ACCEPT.join(',')} disabled={locked} onChange={e=>{const f=e.target.files?.[0];e.target.value='';pick(f)}} aria-label={(item.label||labels[item.kind]||'Qualification document')+' file (PDF, JPG or PNG, max 10 MB)'}/>
+   <input ref={input} type="file" accept={DOCUMENT_IMAGE_ACCEPT} disabled={locked} onChange={e=>{const f=e.target.files?.[0];e.target.value='';pick(f)}} aria-label={(item.label||labels[item.kind]||'Qualification document')+' file (JPG or PNG, max 10 MB)'}/>
    {file?<><span className="docs-drop-icon"><Icon name="file"/></span><span className="docs-drop-text"><b>{file.name}</b><small>{fileSize(file.size)} · ready to upload</small></span>
      {!locked&&<button type="button" className="docs-remove" aria-label={'Remove '+file.name} onClick={e=>{e.preventDefault();e.stopPropagation();onFile(null)}}><Icon name="x"/></button>}</>
-    :<><span className="docs-drop-icon"><Icon name="upload"/></span><span className="docs-drop-text"><b>{item.documentId?'Choose a replacement file':'Choose a file or drag it here'}</b><small>PDF, JPG or PNG · max 10 MB</small></span></>}
+    :<><span className="docs-drop-icon"><Icon name="upload"/></span><span className="docs-drop-text"><b>{item.documentId?'Choose a replacement file':'Choose a file or drag it here'}</b><small>JPG or PNG · max 10 MB</small></span></>}
   </label>
   {needsExpiry(item.kind)&&file&&<label className="docs-expiry"><span>Expiry date (required)</span><input type="date" min={todayIST()} value={date||''} disabled={locked} onChange={e=>onDate(e.target.value)} required/></label>}
   {error&&<p role="alert" className="docs-error">{error}</p>}
@@ -120,8 +116,8 @@ function DocumentsPanel({d,reload}){
  function setFile(kind,f){
   setError('')
   if(!f){setFiles(x=>{const c={...x};delete c[kind];return c});setFileErr(x=>({...x,[kind]:''}));setPhase(x=>({...x,[kind]:''}));return}
-  const bad=checkFile(f);setFileErr(x=>({...x,[kind]:bad}));setPhase(x=>({...x,[kind]:''}))
-  if(!bad)setFiles(x=>({...x,[kind]:f}))
+  const bad=documentImageError(f);setFileErr(x=>({...x,[kind]:bad}));setPhase(x=>({...x,[kind]:''}))
+  setFiles(x=>{const next={...x};if(bad)delete next[kind];else next[kind]=f;return next})
  }
  async function run(){
   if(!canGo)return

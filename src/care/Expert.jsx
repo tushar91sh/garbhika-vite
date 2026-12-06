@@ -313,7 +313,6 @@ export function ExpertProfile() {
   )}</Status>
 }
 
-export async function upload(file){if(file.size>10*1024*1024)throw new Error('File must be no larger than 10 MB.');const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});return post('/care/documents',{name:file.name,mime:file.type,base64})}
 export {ExpertApplication as ExpertApply} from './ExpertOnboarding.jsx'
 
 function GoogleCalendar() {
