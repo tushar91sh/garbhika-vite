@@ -21,10 +21,14 @@ const auditActions={
 const auditActionLabel=value=>auditActions[value]||String(value||'Activity').split(/[._]+/).filter(Boolean).map(word=>word[0].toUpperCase()+word.slice(1)).join(' ')
 const serviceNames={garbh:'Garbh Sanskar & Coaching',yoga:'Pregnancy Yoga',nutrition:'Pregnancy Nutrition',psych:'Psychological Support',mental:'Mental Wellness',guidance:'Pregnancy Guidance',lactation:'Lactation'}
 export default function AdminView({view,go}) {
- const paths={overview:'/admin/care/overview',experts:'/admin/care/experts?limit=100',bookings:'/admin/care/bookings',users:'/admin/care/users',payments:'/admin/care/payments',inquiries:'/admin/care/inquiries',moderation:'/admin/care/moderation',settings:'/admin/care/settings',groups:'/admin/care/groups',payouts:'/admin/care/payouts',audit:'/admin/care/audit'}
+ const paths={team:'/admin/staff',overview:'/admin/care/overview',experts:'/admin/care/experts?limit=100',bookings:'/admin/care/bookings',users:'/admin/care/users',payments:'/admin/care/payments',inquiries:'/admin/care/inquiries',moderation:'/admin/care/moderation',settings:'/admin/care/settings',groups:'/admin/care/groups',payouts:'/admin/care/payouts',audit:'/admin/care/audit'}
  const r=useData(paths[view]),[modal,setModal]=useState(null),[expertFilter,setExpertFilter]=useState('pending'),user=useSelector(s=>s.auth.user)
+ const grants=new Set(user?.adminPermissions||[])
+ const implies={'experts.review':['experts.read'],'bookings.manage':['bookings.read'],'users.manage':['users.read'],'payments.refund':['payments.read'],'inquiries.manage':['inquiries.read'],'moderation.manage':['moderation.read'],'groups.manage':['groups.read']}
+ const can=permission=>user?.role!=='staff'||grants.has(permission)||Object.entries(implies).some(([grant,includes])=>grants.has(grant)&&includes.includes(permission))
  const close=()=>setModal(null),done=()=>{close();r.reload()}
  return <><Status resource={r}>{d=>{
+ if(view==='team')return <StaffManagement data={d} reload={r.reload}/>
  if(view==='overview')return <div className="care-stack">
   <div className="care-metrics care-metrics-admin">{[
    ['Active mothers',d.mothers,'group'],['Approved experts',d.experts,'verified'],
@@ -68,14 +72,14 @@ export default function AdminView({view,go}) {
    <Table label="Expert applications" items={byStatus[expertFilter]} empty={empty[expertFilter]} columns={[
     ['user','Expert',e=><div className="care-person-cell">
      <span className="care-person-avatar" aria-hidden="true">{(e.user?.name||'').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()||'—'}</span>
-     <div className="care-cell-text"><L as="button" type="button" className="care-text-action" onClick={()=>setModal({type:'expertDetails',item:e})}>{e.user?.name||'—'}</L>{e.headline&&<small>{e.headline}</small>}</div>
+     <div className="care-cell-text"><L as="button" type="button" className="care-text-action" onClick={()=>setModal({type:'expertDetails',item:e,canReview:can('experts.review')})}>{e.user?.name||'—'}</L>{e.headline&&<small>{e.headline}</small>}</div>
     </div>],
     ['serviceTypes','Selected services',e=>e.serviceTypes?.length?<ul className="care-cell-tags">{e.serviceTypes.map(service=><L as="li" key={service}>{serviceNames[service]||service}</L>)}</ul>:<L className="care-cell-muted">Legacy profile</L>],
     ['city','City'],
     ['status','Verdict',e=><Badge>{e.verification.status}</Badge>],
     ['reviewedAt','Reviewed',e=>e.verification.reviewedAt?<div className="care-review-cell"><DateCell value={e.verification.reviewedAt}/><small>{e.verification.reviewedBy?.name||e.verification.reviewedBy?.email||'Admin'}</small></div>:<L className="care-cell-muted">Awaiting decision</L>],
     ['reason','Reason',e=>e.verification.reason||'—'],
-   ]} actions={e=>e.verification.status==='pending'
+   ]} actions={e=>!can('experts.review')?null:e.verification.status==='pending'
     ?<L as="button" onClick={()=>setModal({type:'verification',item:e})}>Review credentials</L>
     :<L as="button" onClick={()=>setModal({type:'reopen',item:e})}>Reopen review</L>}/>
   </Card>
@@ -88,7 +92,7 @@ export default function AdminView({view,go}) {
    await checkout({booking,keyId:config.keyId,mock:config.mockPayments})
    r.reload()
   }
-  return <Card title={title} className="care-record-card" action={isBookings&&<L as="button" className="primary" onClick={()=>setModal({type:'createBooking'})}><CareIcon>add</CareIcon>Book for a customer</L>}>
+  return <Card title={title} className="care-record-card" action={isBookings&&can('bookings.manage')&&<L as="button" className="primary" onClick={()=>setModal({type:'createBooking'})}><CareIcon>add</CareIcon>Book for a customer</L>}>
    <Table label={title} items={d.items} columns={[
     ['createdAt','Created',booking=><DateCell value={booking.createdAt}/>],
     ['mother','Mother',booking=><CellText>{booking.mother?.name||booking.name}</CellText>],
@@ -98,10 +102,10 @@ export default function AdminView({view,go}) {
     ['payment','Payment',booking=><PaymentCell payment={booking.payment}/>],
    ]} actions={booking=>{
     const options=[
-     booking.payment?.captured&&!booking.payment?.refunded&&['Refund',()=>setModal({type:'refund',item:booking})],
-     isBookings&&booking.status==='confirmed'&&['Reassign',()=>setModal({type:'reassign',item:booking})],
-     isBookings&&['held','confirmed','requested','proposed'].includes(booking.status)&&['Cancel appointment',()=>setModal({type:'cancelBooking',item:booking})],
-     isBookings&&booking.status==='held'&&booking.payment?.kind==='paid'&&!booking.payment?.captured&&['Complete payment',()=>completePayment(booking)],
+     can('payments.refund')&&booking.payment?.captured&&!booking.payment?.refunded&&['Refund',()=>setModal({type:'refund',item:booking})],
+     isBookings&&can('bookings.manage')&&booking.status==='confirmed'&&['Reassign',()=>setModal({type:'reassign',item:booking})],
+     isBookings&&can('bookings.manage')&&['held','confirmed','requested','proposed'].includes(booking.status)&&['Cancel appointment',()=>setModal({type:'cancelBooking',item:booking})],
+     isBookings&&can('bookings.manage')&&booking.status==='held'&&booking.payment?.kind==='paid'&&!booking.payment?.captured&&['Complete payment',()=>completePayment(booking)],
     ].filter(Boolean)
     if(!options.length)return null
     if(options.length===1)return <L as="button" type="button" onClick={options[0][1]}>{options[0][0]}</L>
@@ -121,16 +125,16 @@ export default function AdminView({view,go}) {
   ['email','Email'],
   ['role','Role',account=><L>{readableStatus(account.role)}</L>],
   ['status','Status',account=><Badge>{account.status||'active'}</Badge>],
- ]} actions={account=>account._id!==user.id&&<L as="button" onClick={()=>setModal({type:'user',item:account})}>{account.status==='suspended'?'Reactivate':'Suspend'}</L>}/></Card>
- if(view==='inquiries')return <Card title="Inquiries"><Table label="Inquiries" items={d.items} columns={[['name','Name'],['email','Email'],['topic','Topic'],['message','Message'],['status','Status',row=><Badge>{row.status}</Badge>]]} actions={x=><L as="button" onClick={()=>setModal({type:'inquiry',item:x})}>Update status</L>}/></Card>
- if(view==='moderation')return <div className="care-stack"><Card title="Reported reviews">{d.reviews.map(x=><div className="care-row" key={x._id}><L as="strong">{x.mother?.name} → {x.expert?.name}</L><L as="p" translate="no">{x.text}</L><L as="p">Report: {x.reportReason}</L><L as="button" onClick={()=>setModal({type:'review',item:x})}>Moderate</L></div>)}{!d.reviews.length&&<Empty>No reported reviews.</Empty>}</Card><Card title="Reported messages">{d.messages.map(x=><div className="care-row" key={x._id}><L as="p">Reported {fmt(x.createdAt)}</L><L as="button" onClick={()=>setModal({type:'message',item:x})}>Review reported content</L></div>)}{!d.messages.length&&<Empty>No reported messages.</Empty>}</Card></div>
- if(view==='groups')return <Card title="Group sessions"><Table label="Group sessions" items={d.items} columns={[['title','Title'],['host','Expert',g=>g.host?.name],['startAt','Starts',g=><DateCell value={g.startAt}/>],['status','Status',row=><Badge>{row.status}</Badge>],['capacity','Capacity']]} actions={g=>g.status==='review'&&<L as="button" onClick={()=>setModal({type:'group',item:g})}>Review</L>}/></Card>
+ ]} actions={account=>can('users.manage')&&account._id!==user.id&&<L as="button" onClick={()=>setModal({type:'user',item:account})}>{account.status==='suspended'?'Reactivate':'Suspend'}</L>}/></Card>
+ if(view==='inquiries')return <Card title="Inquiries"><Table label="Inquiries" items={d.items} columns={[['name','Name'],['email','Email'],['topic','Topic'],['message','Message'],['status','Status',row=><Badge>{row.status}</Badge>]]} actions={x=>can('inquiries.manage')&&<L as="button" onClick={()=>setModal({type:'inquiry',item:x})}>Update status</L>}/></Card>
+ if(view==='moderation')return <div className="care-stack"><Card title="Reported reviews">{d.reviews.map(x=><div className="care-row" key={x._id}><L as="strong">{x.mother?.name} → {x.expert?.name}</L><L as="p" translate="no">{x.text}</L><L as="p">Report: {x.reportReason}</L>{can('moderation.manage')&&<L as="button" onClick={()=>setModal({type:'review',item:x})}>Moderate</L>}</div>)}{!d.reviews.length&&<Empty>No reported reviews.</Empty>}</Card><Card title="Reported messages">{d.messages.map(x=><div className="care-row" key={x._id}><L as="p">Reported {fmt(x.createdAt)}</L><L as="button" onClick={()=>setModal({type:'message',item:x})}>Review reported content</L></div>)}{!d.messages.length&&<Empty>No reported messages.</Empty>}</Card></div>
+ if(view==='groups')return <Card title="Group sessions"><Table label="Group sessions" items={d.items} columns={[['title','Title'],['host','Expert',g=>g.host?.name],['startAt','Starts',g=><DateCell value={g.startAt}/>],['status','Status',row=><Badge>{row.status}</Badge>],['capacity','Capacity']]} actions={g=>can('groups.manage')&&g.status==='review'&&<L as="button" onClick={()=>setModal({type:'group',item:g})}>Review</L>}/></Card>
  if(view==='payouts')return <Card title="Expert payout batches"><Table label="Expert payout batches" items={d.items} columns={[['expert','Expert',p=>p.expert?.name],['gross','Gross',p=>money(p.gross)],['fee','Fee',p=>money(p.fee)],['tds','TDS',p=>money(p.tds)],['net','Net',p=>money(p.net)],['status','Status',row=><Badge>{row.status}</Badge>],['utr','UTR']]} actions={p=>p.status==='pending'&&user.role==='superadmin'&&<L as="button" onClick={()=>setModal({type:'payout',item:p})}>Record bank transfer</L>}/><L as="p" className="care-subtle">Record a completed transfer only after checking bank processing. A UTR is required.</L></Card>
- if(view==='audit')return <Card title="Audit history"><Table label="Audit history" items={d.items} columns={[['createdAt','Time',a=><DateCell value={a.createdAt}/>],['actorEmail','Actor'],['action','Action',a=>auditActionLabel(a.action)],['resourceId','Target',a=>a.resourceId?'Related record':'—'],['details','Reason',a=>a.details?.reason||'—']]}/></Card>
- if(view==='settings')return <div className="care-stack"><Card title="Membership policies"><Table items={Object.entries(d.plans).map(([id,p])=>({_id:id,...p}))} columns={[['name','Plan'],['price','Monthly price',p=>money(p.price)],['credits','Session credits']]}/><L as="p">Session credits reset at renewal. Free cancellation is available at least 12 hours before start.</L></Card><Card title="Operational settings">{d.items.map(x=><L as="p" key={x._id}>{x.key}: {String(x.value)}</L>)}{user.role==='superadmin'?<ActionForm label="Update setting" onSubmit={f=>call('/admin/care/settings',{key:f.get('key'),value:f.get('value')},'PUT')} onDone={r.reload}><Field label="Setting"><select name="key"><L as="option" value="payoutTdsPct">TDS percentage (set with your accountant)</L><L as="option" value="supportEmail">Support email</L></select></Field><Field name="value" label="Value" required/></ActionForm>:<L as="p">Superadmin access is required to change settings.</L>}</Card><Card title="Care-plan templates">{d.templates.map(t=><L as="p" key={t._id}>{t.title} · {t.category}</L>)}<ActionForm label="Add template" onSubmit={f=>post('/admin/care/templates',{title:f.get('title'),category:f.get('category'),frequency:'daily'})} onDone={r.reload}><Field name="title" label="Template task" required/><Field label="Category"><select name="category">{['Nutrition','Movement','Mind'].map(x=><L as="option" key={x}>{x}</L>)}</select></Field></ActionForm></Card></div>
+if(view==='audit')return <Card title="Audit history"><Table label="Audit history" items={d.items} columns={[['createdAt','Time',a=><DateCell value={a.createdAt}/>],['actorEmail','Actor'],['action','Action',a=>auditActionLabel(a.action)],['resourceId','Target',a=>a.resourceId?'Related record':'—'],['details','Reason',a=>a.details?.reason||'—']]}/></Card>
+ if(view==='settings')return <div className="care-stack"><Card title="Membership policies"><Table items={Object.entries(d.plans).map(([id,p])=>({_id:id,...p}))} columns={[['name','Plan'],['price','Monthly price',p=>money(p.price)],['credits','Session credits']]}/><L as="p">Session credits reset at renewal. Free cancellation is available at least 12 hours before start.</L></Card><Card title="Operational settings">{d.items.map(x=><L as="p" key={x._id}>{x.key}: {String(x.value)}</L>)}{user.role==='superadmin'?<ActionForm label="Update setting" onSubmit={f=>call('/admin/care/settings',{key:f.get('key'),value:f.get('value')},'PUT')} onDone={r.reload}><Field label="Setting"><select name="key"><L as="option" value="payoutTdsPct">TDS percentage (set with your accountant)</L><L as="option" value="supportEmail">Support email</L></select></Field><Field name="value" label="Value" required/></ActionForm>:<L as="p">Superadmin access is required to change settings.</L>}</Card><Card title="Care-plan templates">{d.templates.map(t=><L as="p" key={t._id}>{t.title} · {t.category}</L>)}{user.role!=='staff'?<ActionForm label="Add template" onSubmit={f=>post('/admin/care/templates',{title:f.get('title'),category:f.get('category'),frequency:'daily'})} onDone={r.reload}><Field name="title" label="Template task" required/><Field label="Category"><select name="category">{['Nutrition','Movement','Mind'].map(x=><L as="option" key={x}>{x}</L>)}</select></Field></ActionForm>:<L as="p">Administrator access is required to add care-plan templates.</L>}</Card></div>
  return null
  }}</Status>{modal&&<Modal title={{createBooking:'Book for a customer',expertDetails:'Expert details',cancelBooking:'Cancel appointment and refund',verification:'Expert verification',reopen:'Reopen application review',refund:'Issue a refund',reassign:'Reassign session',user:'Update account status',inquiry:'Inquiry status',review:'Review moderation',group:'Group-session approval',payout:'Record completed payout',message:'Reported message review'}[modal.type]} close={close} wide={modal.type==='expertDetails'||modal.type==='verification'} booking={modal.type==='createBooking'}>
- {modal.type==='createBooking'?<AdminBookingForm onDone={done}/>:modal.type==='expertDetails'?<ExpertDetails item={modal.item}/>:modal.type==='verification'?<Verification item={modal.item} onDone={done}/>:modal.type==='reopen'?<ActionForm label="Reopen application review" onDone={done} onSubmit={f=>call(`/admin/experts/${modal.item._id}/verification`,{status:'pending',reason:f.get('reason')},'PATCH')}><L as="p">The previous verdict remains in the audit history. The expert returns to Pending review.</L><Field label="Reason for reopening" name="reason" required minLength={3}/></ActionForm>:modal.type==='message'?<ReportedMessage item={modal.item}/>:<ActionForm label="Confirm action" onDone={done} onSubmit={f=>{
+ {modal.type==='createBooking'?<AdminBookingForm onDone={done}/>:modal.type==='expertDetails'?<ExpertDetails item={modal.item} canReview={modal.canReview}/>:modal.type==='verification'?<Verification item={modal.item} onDone={done}/>:modal.type==='reopen'?<ActionForm label="Reopen application review" onDone={done} onSubmit={f=>call(`/admin/experts/${modal.item._id}/verification`,{status:'pending',reason:f.get('reason')},'PATCH')}><L as="p">The previous verdict remains in the audit history. The expert returns to Pending review.</L><Field label="Reason for reopening" name="reason" required minLength={3}/></ActionForm>:modal.type==='message'?<ReportedMessage item={modal.item}/>:<ActionForm label="Confirm action" onDone={done} onSubmit={f=>{
  const x=modal.item,reason=f.get('reason')
  if(modal.type==='refund')return post(`/admin/bookings/${x._id}/refund`,{fraction:Number(f.get('fraction')),reason})
  if(modal.type==='cancelBooking')return post(`/admin/bookings/${x._id}/cancel`,{reason})
@@ -151,7 +155,7 @@ export default function AdminView({view,go}) {
  </ActionForm>}
  </Modal>}</>
 }
-function ExpertDetails({item}){
+function ExpertDetails({item,canReview=true}){
  const status=item.verification?.status||'unknown',services=(item.serviceTypes||[]).map(x=>serviceNames[x]||x)
  return <div className="care-stack expert-details-view">
   <Card title="Professional profile">
@@ -170,7 +174,7 @@ function ExpertDetails({item}){
    </div>
    {item.bio&&<div className="expert-details-bio"><span>Professional background</span><p>{item.bio}</p></div>}
   </Card>
-  <CredentialReview expertId={item._id} renderDocument={doc=><DocumentLink id={doc.documentId} name="Open document"/>}/>
+  {canReview ? <CredentialReview expertId={item._id} renderDocument={doc=><DocumentLink id={doc.documentId} name="Open document"/>}/> : <Card title="Verification documents"><L as="p">Your access is limited to application details. Credential documents require expert-review access.</L></Card>}
   <Card title="Review history">
    <div className="verification-summary">
     <div><span>Reviewed by</span><strong>{item.verification?.reviewedBy?.name||item.verification?.reviewedBy?.email||'—'}</strong></div>
@@ -265,3 +269,20 @@ function Verification({ item, onDone }) {
   </div>
 }
 function ReportedMessage({item}){const r=useData(`/admin/reported-messages/${item._id}`);return <Status resource={r}>{d=><L as="p" style={{whiteSpace:'pre-wrap'}}>{d.message.body}</L>}</Status>}
+
+
+const permissionLabels={
+ 'overview.read':'View dashboard overview','experts.read':'View expert applications','experts.review':'Review expert applications and credentials',
+ 'bookings.read':'View bookings','bookings.manage':'Manage bookings','users.read':'View customer accounts','users.manage':'Manage customer account status',
+ 'payments.read':'View payment records','payments.refund':'Issue refunds','inquiries.read':'View inquiries','inquiries.manage':'Update inquiries',
+ 'moderation.read':'View reported content','moderation.manage':'Moderate reported content','groups.read':'View group sessions','groups.manage':'Review group sessions',
+ 'payouts.read':'View payout records','audit.read':'View audit history','settings.read':'View operational settings'
+}
+function PermissionChecks({permissions=[]}){return <fieldset className="care-stack" style={{border:'1px solid var(--care-border,#e8dfe8)',borderRadius:12,padding:16}}><legend>Choose permitted areas</legend>{Object.entries(permissionLabels).map(([key,label])=><label key={key} style={{display:'flex',gap:9,alignItems:'center',padding:'5px 0'}}><input type="checkbox" name="permissions" value={key} defaultChecked={permissions.includes(key)}/><span>{label}</span></label>)}</fieldset>}
+function StaffManagement({data,reload}){
+ const items=data.items||[],permissions=data.permissions||Object.keys(permissionLabels)
+ return <div className="care-stack">
+  <Card title="Add staff account"><L as="p">Staff members can sign in to the admin workspace. Give each person only the access needed for their work.</L><ActionForm label="Create staff account" onSubmit={async form=>{await post('/admin/staff',{name:form.get('name'),email:form.get('email'),username:form.get('username'),password:form.get('password'),permissions:form.getAll('permissions')})}} onDone={reload}><Field name="name" label="Full name" required minLength={2}/><Field name="email" label="Email address" type="email" required/><Field name="username" label="Login username" required minLength={3} maxLength={40}/><Field name="password" label="Temporary sign-in password" type="password" autoComplete="new-password" required minLength={8}/><PermissionChecks permissions={[]}/></ActionForm></Card>
+  <Card title="Staff access">{!items.length?<Empty>No staff accounts yet.</Empty>:items.map(staff=><section className="care-row" key={staff._id} style={{padding:'16px 0',borderBottom:'1px solid var(--care-border,#e8dfe8)'}}><L as="strong">{staff.name}</L><L as="p">{staff.email} · @{staff.adminUsername} · {staff.status}</L><ActionForm label="Save access" onSubmit={async form=>{await call(`/admin/staff/${staff._id}`,{permissions:form.getAll('permissions'),status:form.get('status'),reason:form.get('reason')},'PATCH')}} onDone={reload}><PermissionChecks permissions={staff.adminPermissions||[]}/><Field label="Account status"><select name="status" defaultValue={staff.status}><option value="active">Active</option><option value="suspended">Suspended</option></select></Field><Field name="reason" label="Reason for access change" required minLength={3}/></ActionForm></section>)}</Card>
+ </div>
+}
