@@ -19,10 +19,10 @@ if (!template.includes('<div id="root"></div>') || !template.includes('</head>')
 await writeFile(resolve(dist, 'spa.html'), template.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>'))
 
 const homepageSections = [
-  ['Pregnancy wellness services', 'Explore Garbh Sanskar coaching, prenatal yoga, pregnancy nutrition, psychological support, mental wellness and pregnancy guidance. The services page describes each option and helps you find support that fits your needs.'],
-  ['Support through your pregnancy journey', 'The Garbhika journey follows preparation, the first, second and third trimesters, birth preparation and postpartum. Explore resources for each stage and find the topics you want to discuss with an expert.'],
-  ['Meet the experts', 'Browse Garbhika’s expert directory to see areas of expertise, languages and offered services. If you are ready to speak with someone, open the consultation page and choose the service you are interested in.'],
-  ['Resources and community', 'Explore pregnancy guides, find answers to common questions and read stories from the Garbhika community. You can also contact the team for help with consultations or finding a service.'],
+  ['Pregnancy wellness services', 'Explore Garbh Sanskar coaching, prenatal yoga, pregnancy nutrition, psychological support, mental wellness and pregnancy guidance. Compare the services and choose the support you need.'],
+  ['Support through your pregnancy journey', 'The Garbhika journey follows preparation, the first, second and third trimesters, birth preparation and postpartum. Find resources for each stage. Bring your questions to an expert.'],
+  ['Meet the experts', 'Browse Garbhika’s expert directory to see areas of expertise, languages and offered services. Choose a service and book a consultation when you are ready.'],
+  ['Resources and community', 'Explore pregnancy guides, find answers to common questions and read stories from the Garbhika community. Contact our team if you need help choosing a service.'],
 ]
 
 function pageContent(route, title, description) {
@@ -36,7 +36,7 @@ function pageContent(route, title, description) {
     .join('\n')
   return `<div style="display:none" aria-hidden="true"><main><h1>${escape(heading)}</h1><p>${escape(description)}</p>
     ${sections.map(([name, body]) => `<section><h2>${escape(name)}</h2><p>${escape(body)}</p></section>`).join('\n')}
-    <nav aria-label="Explore Garbhika"><h2>Explore Garbhika</h2><ul>${links}</ul></nav>
+    <nav aria-label="Explore Garbhika"><h2>${escape(heading)}: related pages</h2><ul>${links}</ul></nav>
   </main></div>`
 }
 
