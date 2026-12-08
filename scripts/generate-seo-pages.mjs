@@ -1,26 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { siteFaqs } from '../src/data/faqs.js'
-
-const pages = {
-  '/': ['Garbhika | Pregnancy Wellness & Support for Expecting Mothers', 'Garbhika brings together Garbh Sanskar, prenatal yoga, pregnancy nutrition and emotional wellbeing support for every stage of your pregnancy journey.'],
-  '/about-us/': ['About Garbhika | Pregnancy Wellness & Support Platform', 'Learn how Garbhika supports expecting mothers with expert-led pregnancy services, educational resources and a community built around maternal wellbeing.'],
-  '/services/': ['Pregnancy Care & Wellness Services | Garbhika', "Explore Garbhika's pregnancy services: Garbh Sanskar, prenatal yoga, nutrition, psychological support, mental wellness and structured pregnancy guidance."],
-  '/services/garbh-sanskar/': ['Garbh Sanskar Classes & Coaching | Garbhika', 'Structured Garbh Sanskar guidance for expecting mothers: mindful practices, music, meditation and lifestyle support through every trimester.'],
-  '/services/pregnancy-yoga/': ['Prenatal & Pregnancy Yoga Classes | Garbhika', 'Pregnancy-appropriate yoga, movement and breathing practices with qualified guidance for the first, second and third trimesters.'],
-  '/services/pregnancy-nutrition/': ['Pregnancy Nutrition & Diet Guidance | Garbhika', 'Understand pregnancy nutrition, trimester-wise dietary needs and meal planning with guidance from qualified professionals.'],
-  '/services/psychological-support/': ['Psychological Support & Pregnancy Counselling | Garbhika', 'Speak with qualified professionals about the emotional and psychological changes of pregnancy, from stress and anxiety to adjustment concerns.'],
-  '/services/mental-wellness/': ['Mental Wellness During Pregnancy | Garbhika', 'Mindfulness, relaxation and stress-management support for emotional wellbeing throughout pregnancy, alongside professional care when it is needed.'],
-  '/services/pregnancy-guidance/': ['Pregnancy Guidance & Support for Expecting Mothers | Garbhika', 'Structured pregnancy guidance from preparation through postpartum, with dedicated support for first-time mothers.'],
-  '/experts/': ['Our Pregnancy Wellness Experts | Garbhika', 'Meet the nutritionists, prenatal yoga professionals, counsellors and Garbh Sanskar guides who support expecting mothers at Garbhika.'],
-  '/pregnancy-journey/': ['Your Pregnancy Journey: Stages & Trimesters | Garbhika', 'A stage-by-stage guide to pregnancy: preconception, the first, second and third trimesters, birth preparation and postpartum recovery.'],
-  '/community/': ['Pregnancy Community & Support Groups | Garbhika', 'Connect with other expecting mothers, share experiences and join wellness sessions in the Garbhika pregnancy community.'],
-  '/resources/': ['Pregnancy Resources, Guides & Education | Garbhika', 'Educational pregnancy resources covering trimesters, nutrition, prenatal yoga, Garbh Sanskar and emotional wellbeing.'],
-  '/success-stories/': ['Pregnancy & Motherhood Stories | Garbhika', 'Real experiences from the Garbhika community on pregnancy, wellness practices and the transition into motherhood.'],
-  '/faqs/': ['Pregnancy FAQs | Garbhika', "Answers to common questions about Garbhika's pregnancy services, Garbh Sanskar, prenatal yoga, nutrition and how to get started."],
-  '/contact-us/': ['Contact Garbhika | Pregnancy Support Enquiries', 'Get in touch with the Garbhika team about pregnancy wellness services, consultations, community access or partnership opportunities.'],
-  '/book-consultation/': ['Book a Pregnancy Consultation | Garbhika', 'Book a consultation with Garbhika to find the pregnancy support, services and guidance that suit your stage and your needs.'],
-}
+import { pages, shareImage, siteUrl } from '../src/data/seo.js'
 
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const dist = resolve('dist')
@@ -30,9 +11,38 @@ const template = rawTemplate
   .replace(/\s*<link\s+rel=["']canonical["'][^>]*>/gi, '')
   .replace(/\s*<meta\s+property=["']og:[^"']+["'][^>]*>/gi, '')
 
+if (!template.includes('<div id="root"></div>') || !template.includes('</head>')) {
+  throw new Error('Vite output is missing the root or head required for SEO pages.')
+}
+
+// This shell serves account routes and unknown paths without inheriting homepage metadata.
+await writeFile(resolve(dist, 'spa.html'), template.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>'))
+
+const homepageSections = [
+  ['Pregnancy wellness services', 'Explore Garbh Sanskar coaching, prenatal yoga, pregnancy nutrition, psychological support, mental wellness and pregnancy guidance. The services page describes each option and helps you find support that fits your needs.'],
+  ['Support through your pregnancy journey', 'The Garbhika journey follows preparation, the first, second and third trimesters, birth preparation and postpartum. Explore resources for each stage and find the topics you want to discuss with an expert.'],
+  ['Meet the experts', 'Browse Garbhika’s expert directory to see areas of expertise, languages and offered services. If you are ready to speak with someone, open the consultation page and choose the service you are interested in.'],
+  ['Resources and community', 'Explore pregnancy guides, find answers to common questions and read stories from the Garbhika community. You can also contact the team for help with consultations or finding a service.'],
+]
+
+function pageContent(route, title, description) {
+  const heading = route === '/' ? 'Pregnancy wellness and support for expecting mothers' : title.split(' | ')[0]
+  const sections = route === '/' ? homepageSections
+    : route === '/faqs/' ? siteFaqs.map(({ question, answer }) => [question, answer])
+      : []
+  const links = Object.entries(pages)
+    .filter(([path]) => path !== route && (route === '/' || !/^\/services\/.+/.test(path) || route.startsWith('/services/')))
+    .map(([path, [name]]) => `<li><a href="${path}">${escape(path === '/' ? 'Home' : name.split(' | ')[0])}</a></li>`)
+    .join('\n')
+  return `<main><h1>${escape(heading)}</h1><p>${escape(description)}</p>
+    ${sections.map(([name, body]) => `<section><h2>${escape(name)}</h2><p>${escape(body)}</p></section>`).join('\n')}
+    <nav aria-label="Explore Garbhika"><h2>Explore Garbhika</h2><ul>${links}</ul></nav>
+  </main>`
+}
+
 for (const [route, [title, description]] of Object.entries(pages)) {
-  const canonical = `https://garbhika.com${route}`
-  const schema = route === '/faqs/' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: siteFaqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) })}</script>` : ''
+  const canonical = `${siteUrl}${route}`
+  const schema = route === '/faqs/' ? `<script id="faq-page-schema" type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: siteFaqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) })}</script>` : ''
   const tags = [
     `<meta name="description" content="${escape(description)}">`,
     `<link rel="canonical" href="${canonical}">`,
@@ -40,9 +50,12 @@ for (const [route, [title, description]] of Object.entries(pages)) {
     `<meta property="og:title" content="${escape(title)}">`,
     `<meta property="og:description" content="${escape(description)}">`,
     `<meta property="og:url" content="${canonical}">`,
+    `<meta property="og:image" content="${shareImage}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
     schema,
   ].filter(Boolean).join('\n    ')
   const html = template.replace(/<title>.*?<\/title>/, `<title>${escape(title)}</title>`).replace('</head>', `    ${tags}\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${pageContent(route, title, description)}</div>`)
   const output = route === '/' ? resolve(dist, 'index.html') : resolve(dist, route.slice(1), 'index.html')
   await mkdir(dirname(output), { recursive: true })
   await writeFile(output, html)

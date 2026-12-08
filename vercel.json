@@ -1,5 +1,107 @@
 {
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https://*.razorpay.com https://*.daily.co; media-src 'self' https: blob: data:; worker-src 'self' blob:"
+        }
+      ]
+    }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/about-us{/}?",
+      "destination": "/about-us/index.html"
+    },
+    {
+      "source": "/services{/}?",
+      "destination": "/services/index.html"
+    },
+    {
+      "source": "/services/garbh-sanskar{/}?",
+      "destination": "/services/garbh-sanskar/index.html"
+    },
+    {
+      "source": "/services/pregnancy-yoga{/}?",
+      "destination": "/services/pregnancy-yoga/index.html"
+    },
+    {
+      "source": "/services/pregnancy-nutrition{/}?",
+      "destination": "/services/pregnancy-nutrition/index.html"
+    },
+    {
+      "source": "/services/psychological-support{/}?",
+      "destination": "/services/psychological-support/index.html"
+    },
+    {
+      "source": "/services/mental-wellness{/}?",
+      "destination": "/services/mental-wellness/index.html"
+    },
+    {
+      "source": "/services/pregnancy-guidance{/}?",
+      "destination": "/services/pregnancy-guidance/index.html"
+    },
+    {
+      "source": "/experts{/}?",
+      "destination": "/experts/index.html"
+    },
+    {
+      "source": "/pregnancy-journey{/}?",
+      "destination": "/pregnancy-journey/index.html"
+    },
+    {
+      "source": "/community{/}?",
+      "destination": "/community/index.html"
+    },
+    {
+      "source": "/resources{/}?",
+      "destination": "/resources/index.html"
+    },
+    {
+      "source": "/success-stories{/}?",
+      "destination": "/success-stories/index.html"
+    },
+    {
+      "source": "/faqs{/}?",
+      "destination": "/faqs/index.html"
+    },
+    {
+      "source": "/contact-us{/}?",
+      "destination": "/contact-us/index.html"
+    },
+    {
+      "source": "/book-consultation{/}?",
+      "destination": "/book-consultation/index.html"
+    },
+    {
+      "source": "/join-as-expert{/}?",
+      "destination": "/join-as-expert/index.html"
+    },
+    {
+      "source": "/privacy-policy{/}?",
+      "destination": "/privacy-policy/index.html"
+    },
+    {
+      "source": "/terms-of-service{/}?",
+      "destination": "/terms-of-service/index.html"
+    },
+    {
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|socket\\.io(?:/|$))[^.]+)",
+      "destination": "/spa.html"
+    }
   ]
 }
