@@ -3,7 +3,7 @@ import {L} from '../i18n/Locale.jsx'
 import {useId,cloneElement,isValidElement} from 'react'
 import { useCallback,useEffect,useRef,useState } from 'react'
 import { useSelector } from 'react-redux'
-import { get } from '../api/client.js'
+import { get, friendlyErrorMessage } from '../api/client.js'
 import './care.css'
 import './panel-polish.css'
 export function useData(path,poll=0) {
@@ -12,7 +12,7 @@ export function useData(path,poll=0) {
  const reload=useCallback(()=>setRevision(x=>x+1),[])
  const lastKey=useRef('')
  useEffect(()=>{let live=true;const fresh=lastKey.current!==key+'|'+path;lastKey.current=key+'|'+path;if(fresh){setData(null);setError('');setLoading(!!path);setLoadedKey('')}if(!path){setLoading(false);setLoadedKey(key);return ()=>{live=false}}
- const load=()=>get(path).then(d=>{if(live){setData(d);setError('')}}).catch(e=>live&&setError(e.message)).finally(()=>{if(live){setLoading(false);setLoadedKey(key)}})
+ const load=()=>get(path).then(d=>{if(live){setData(d);setError('')}}).catch(e=>live&&setError(friendlyErrorMessage(e?.message))).finally(()=>{if(live){setLoading(false);setLoadedKey(key)}})
  load();const timer=poll?setInterval(load,poll):null;return ()=>{live=false;if(timer)clearInterval(timer)}
  },[path,key,revision,poll])
  const current=loadedKey===key
@@ -128,7 +128,7 @@ export function ActionForm({ children, onSubmit, label = 'Save', onDone, revealS
    setDone('Saved successfully.')
    onDone?.()
   } catch (error) {
-   setError(error.message)
+   setError(friendlyErrorMessage(error?.message))
   } finally {
    setBusy(false)
   }

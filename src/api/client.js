@@ -6,9 +6,14 @@ export const accessToken=()=>memoryToken
 export function setSessionToken(token){memoryToken=token||null;try{localStorage.removeItem(TOKEN_KEY)}catch{}}
 export class ApiError extends Error{constructor(message,status){super(message);this.status=status}}
 const unavailableMessage = 'Sorry, this service is temporarily unavailable. Please try again shortly.'
+const technicalError = value => /(?:\bstack\b|\btrace\b|\bexception\b|\bundefined\b|\bnull\b|\bE[A-Z_]{3,}\b|\b(?:mongodb|mongoose|redis|kms|aws|s3|jwt|secret|environment variable|env var|api key|health_data_key|internal server|database)\b|\bat\s+\w+\s*\()/i.test(String(value || ''))
+export const friendlyErrorMessage = (value, fallback = 'We could not complete that. Please try again.') => {
+  const message = typeof value === 'string' ? value.trim() : ''
+  return message && !technicalError(message) ? message : fallback
+}
 const readJson = response => response.json().catch(()=>({}))
 const responseError = (response, data, fallback) => new ApiError(
-  import.meta.env.PROD && response.status >= 500 ? unavailableMessage : data.message || fallback,
+  import.meta.env.PROD && response.status >= 500 ? unavailableMessage : friendlyErrorMessage(data.message, fallback),
   response.status,
 )
 async function request(url, options) {
