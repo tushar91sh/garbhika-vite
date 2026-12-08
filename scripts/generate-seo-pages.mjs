@@ -34,10 +34,10 @@ function pageContent(route, title, description) {
     .filter(([path]) => path !== route && (route === '/' || !/^\/services\/.+/.test(path) || route.startsWith('/services/')))
     .map(([path, [name]]) => `<li><a href="${path}">${escape(path === '/' ? 'Home' : name.split(' | ')[0])}</a></li>`)
     .join('\n')
-  return `<main><h1>${escape(heading)}</h1><p>${escape(description)}</p>
+  return `<div style="display:none" aria-hidden="true"><main><h1>${escape(heading)}</h1><p>${escape(description)}</p>
     ${sections.map(([name, body]) => `<section><h2>${escape(name)}</h2><p>${escape(body)}</p></section>`).join('\n')}
     <nav aria-label="Explore Garbhika"><h2>Explore Garbhika</h2><ul>${links}</ul></nav>
-  </main>`
+  </main></div>`
 }
 
 for (const [route, [title, description]] of Object.entries(pages)) {
