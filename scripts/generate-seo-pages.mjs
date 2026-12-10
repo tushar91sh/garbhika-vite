@@ -62,3 +62,9 @@ for (const [route, [title, description]] of Object.entries(pages)) {
 }
 
 console.log(`Generated SEO entry files for ${Object.keys(pages).length} routes.`)
+
+await writeFile(
+  resolve(dist, 'sitemap-pages.json'),
+  JSON.stringify({ paths: Object.keys(pages) }) + '\n',
+  'utf8',
+)
