@@ -24,6 +24,10 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
       "source": "/about-us{/}?",
       "destination": "/about-us/index.html"
     },
